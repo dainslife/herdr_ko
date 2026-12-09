@@ -20,47 +20,70 @@ const ROW_H = 32;
 const HEAD_H = 26;
 const LIST_H = SHOWN * ROW_H;
 const GROUPS = ["Recent", "Tab", "Pane", "Space", "Layout", "Terminal", "Agent", "Window", "Mod", "App"];
+const GROUP_LABELS = { Recent: "최근", Tab: "탭", Pane: "페인", Space: "공간", Layout: "레이아웃", Terminal: "터미널", Agent: "에이전트", Window: "창", Mod: "모드", App: "앱" };
+const groupLabel = (group) => GROUP_LABELS[group] ?? group;
+const DIRECTIONS = { left: "왼쪽", right: "오른쪽", up: "위", down: "아래" };
 
 // The palette's names for commands: [command, args, group, title, keywords].
 const NAMED = [
-  ["tab.new", {}, "Tab", "New tab", "tab agent new task"],
-  ["mod.open", { name: "picker" }, "Tab", "Go to space or tab…", "switch jump find"],
-  ["tab.rename", {}, "Tab", "Rename tab", "tab"],
-  ["tab.close", {}, "Tab", "Close tab", "tab kill"],
-  ["tab.next", {}, "Tab", "Next tab", "tab"],
-  ["tab.prev", {}, "Tab", "Previous tab", "tab"],
-  ["pane.split", { direction: "right" }, "Pane", "Split right", "vertical"],
-  ["pane.split", { direction: "down" }, "Pane", "Split down", "horizontal"],
-  ["pane.close", {}, "Pane", "Close pane", "kill"],
-  ["pane.zoom", {}, "Pane", "Zoom pane", "maximize fullscreen"],
-  ...["left", "right", "up", "down"].map((d) => ["pane.go", { direction: d }, "Pane", `Focus pane ${d}`, "move go"]),
-  ...["left", "right", "up", "down"].map((d) => ["pane.swap", { direction: d }, "Pane", `Swap pane ${d}`, "move"]),
-  ["space.new", {}, "Space", "New space", "workspace"],
-  ["space.rename", {}, "Space", "Rename space", "workspace"],
-  ["space.close", {}, "Space", "Close space", "workspace kill"],
-  ["space.next", {}, "Space", "Next space", "workspace"],
-  ["space.prev", {}, "Space", "Previous space", "workspace"],
-  ["layout.switch", {}, "Layout", "Next layout", "look switch"],
-  ["layout.reset", {}, "Layout", "Reset layout", "new version default restore herdr's"],
-  ["layout.clone", {}, "Layout", "Duplicate layout", "clone copy customize"],
-  ["mod.clone", {}, "Layout", "Duplicate mod", "clone copy customize"],
-  ["terminal.open", {}, "Terminal", "New terminal", "shell"],
-  ["terminal.copy", {}, "Terminal", "Copy", "clipboard"],
-  ["terminal.paste", {}, "Terminal", "Paste", "clipboard"],
-  ["agent.next", {}, "Agent", "Next agent", ""],
-  ["agent.prev", {}, "Agent", "Previous agent", ""],
-  ["window.minimize", {}, "Window", "Minimize window", ""],
-  ["window.maximize", {}, "Window", "Maximize window", "restore"],
-  ["window.close", {}, "Window", "Close window", "quit"],
-  ["app.settings", {}, "App", "Settings", "preferences options config look font theme sound"],
-  ["app.help", {}, "App", "Keys", "keybindings shortcuts help"],
-  ["app.welcome", {}, "App", "Welcome", "intro start onboarding"],
-  ["app.whats_new", {}, "App", "What's new", "release changes news update"],
-  ["app.reset", {}, "App", "Reset to the default screen", "escape hatch broken restore"],
-  ["app.zoom_in", {}, "App", "Zoom in", "bigger font size"],
-  ["app.zoom_out", {}, "App", "Zoom out", "smaller font size"],
-  ["app.zoom_reset", {}, "App", "Reset zoom", "font size"],
-  ["app.quit", {}, "App", "Quit Herdr", "exit"],
+  ["tab.new", {}, "Tab", "새 탭", "tab agent new task"],
+  ["mod.open", { name: "picker" }, "Tab", "공간 또는 탭으로 이동…", "switch jump find"],
+  ["tab.rename", {}, "Tab", "탭 이름 변경", "tab"],
+  ["tab.close", {}, "Tab", "탭 닫기", "tab kill"],
+  ["tab.next", {}, "Tab", "다음 탭", "tab"],
+  ["tab.prev", {}, "Tab", "이전 탭", "tab"],
+  ["pane.split", { direction: "right" }, "Pane", "오른쪽으로 분할", "vertical"],
+  ["pane.split", { direction: "down" }, "Pane", "아래로 분할", "horizontal"],
+  ["pane.close", {}, "Pane", "페인 닫기", "kill"],
+  ["pane.zoom", {}, "Pane", "페인 최대화", "maximize fullscreen"],
+  ...["left", "right", "up", "down"].map((d) => ["pane.go", { direction: d }, "Pane", `${DIRECTIONS[d]} 페인 포커스`, "move go"]),
+  ...["left", "right", "up", "down"].map((d) => ["pane.swap", { direction: d }, "Pane", `${DIRECTIONS[d]} 페인 교환`, "move"]),
+  ["space.new", {}, "Space", "새 공간", "workspace"],
+  ["space.rename", {}, "Space", "공간 이름 변경", "workspace"],
+  ["space.close", {}, "Space", "공간 닫기", "workspace kill"],
+  ["space.next", {}, "Space", "다음 공간", "workspace"],
+  ["space.prev", {}, "Space", "이전 공간", "workspace"],
+  ["layout.switch", {}, "Layout", "다음 레이아웃", "look switch"],
+  ["layout.reset", {}, "Layout", "레이아웃 초기화", "new version default restore herdr's"],
+  ["layout.clone", {}, "Layout", "레이아웃 복제", "clone copy customize"],
+  ["mod.clone", {}, "Layout", "모드 복제", "clone copy customize"],
+  ["terminal.open", {}, "Terminal", "새 터미널", "shell"],
+  ["terminal.copy", {}, "Terminal", "복사", "clipboard"],
+  ["terminal.paste", {}, "Terminal", "붙여넣기", "clipboard"],
+  ["agent.next", {}, "Agent", "다음 에이전트", ""],
+  ["agent.prev", {}, "Agent", "이전 에이전트", ""],
+  ["window.minimize", {}, "Window", "창 최소화", ""],
+  ["window.maximize", {}, "Window", "창 최대화", "restore"],
+  ["window.close", {}, "Window", "창 닫기", "quit"],
+  ["app.settings", {}, "App", "설정", "preferences options config look font theme sound"],
+  ["app.help", {}, "App", "키", "keybindings shortcuts help"],
+  ["app.welcome", {}, "App", "환영합니다", "intro start onboarding"],
+  ["app.whats_new", {}, "App", "새로운 기능", "release changes news update"],
+  ["app.reset", {}, "App", "기본 화면으로 초기화", "escape hatch broken restore"],
+  ["app.zoom_in", {}, "App", "화면 확대", "bigger font size"],
+  ["app.zoom_out", {}, "App", "화면 축소", "smaller font size"],
+  ["app.zoom_reset", {}, "App", "확대/축소 초기화", "font size"],
+  ["app.quit", {}, "App", "Herdr 종료", "exit"],
+  ["pane.rename", {}, "Pane", "페인 이름 변경", "rename"],
+  ["pane.resize", {}, "Pane", "페인 크기 조절", "resize border"],
+  ["terminal.right_click", {}, "Terminal", "오른쪽 클릭 동작", "right click mouse"],
+  ["terminal.pin", {}, "Terminal", "에이전트 고정", "pin top"],
+  ["terminal.peek", {}, "Terminal", "터미널 미리보기", "peek"],
+  ["terminal.select_all", {}, "Terminal", "터미널 전체 선택", "select all"],
+  ["terminal.select", {}, "Terminal", "터미널 선택", "select"],
+  ["terminal.adjust_selection", {}, "Terminal", "선택 영역 조정", "adjust selection"],
+  ["terminal.clear_selection", {}, "Terminal", "선택 영역 지우기", "clear selection"],
+  ["terminal.scroll", {}, "Terminal", "터미널 스크롤", "scroll history"],
+  ["terminal.send_key", {}, "Terminal", "키 보내기", "send key"],
+  ["terminal.paste_image", {}, "Terminal", "이미지 붙여넣기", "paste image clipboard"],
+  ["terminal.search", {}, "Terminal", "터미널에서 찾기", "find search"],
+  ["agent.select", {}, "Agent", "에이전트 선택", "select index"],
+  ["app.feedback", {}, "App", "피드백 보내기", "feedback"],
+  ["app.check_updates", {}, "App", "업데이트 확인", "check updates"],
+  ["app.download_update", {}, "App", "업데이트 다운로드", "download update"],
+  ["app.update_core", {}, "App", "herdr-core 업데이트", "update core"],
+  ["app.update", {}, "App", "업데이트 적용", "update restart"],
+  ["app.restart", {}, "App", "Herdr 재시작", "restart"],
 ];
 
 // Commands that act on something you point at (ids, terminals): not for a list.
@@ -153,8 +176,8 @@ function entries(mods = []) {
     .map(([name, args, group, title, words]) => ({ name, args, group, title, words }));
   const shown = layouts();
   for (const l of shown) {
-    const t = { main: "Herdr", terminals: "Terminals", win98: "Herdr 98" }[l] ?? l.charAt(0).toUpperCase() + l.slice(1);
-    list.push({ name: "layout.switch", args: { name: l }, group: "Layout", title: `Layout: ${t}`, words: `look ${l}` });
+    const t = { main: "Herdr", terminals: "터미널", win98: "Herdr 98" }[l] ?? l.charAt(0).toUpperCase() + l.slice(1);
+    list.push({ name: "layout.switch", args: { name: l }, group: "Layout", title: `레이아웃: ${t}`, words: `look ${l}` });
   }
   // `app.theme` sets the half of its theme's lightness, so only the themes
   // that can show now are offered: dark ones in a dark window, light ones in a
@@ -162,7 +185,7 @@ function entries(mods = []) {
   const dark = Boolean(settings().dark);
   for (const { name, light } of themes()) {
     if (Boolean(light) === dark || (name !== shared("layout") && shown.includes(name))) continue;
-    list.push({ name: "app.theme", args: { name }, group: "App", title: `Theme: ${name.replace(/-/g, " ")}`, words: "colors look" });
+    list.push({ name: "app.theme", args: { name }, group: "App", title: `테마: ${name.replace(/-/g, " ")}`, words: "colors look" });
   }
   // Anything new in the app shows up too, until it gets a better name here.
   const named = new Set(NAMED.map(([n]) => n));
@@ -277,7 +300,7 @@ function fuzzy(q, text) {
 export default class Palette extends View {
   init(_props, cx) {
     this.query = "";
-    this.input = InputState.new({ placeholder: "Type a command…" });
+    this.input = InputState.new({ placeholder: "명령 입력…" });
     this.input.on("change", (_e, cx) => { this.query = this.input.value(); this.at = 0; cx.notify(); });
     this.input.on("submit", () => this.go(this.rows()[this.at]?.e));
     this.input.focus();
@@ -307,7 +330,7 @@ export default class Palette extends View {
     this.close();
     if (e.name === "mod.clone" && !e.args.name) {
       openOverlay({ mod: "prompt", kind: "dialog", width: 380, props: {
-        title: "Duplicate mod", hint: "Mod to copy; creates <name>-copy",
+        title: "모드 복제", hint: "복제할 모드. <name>-copy를 만듭니다",
         command: { name: "mod.clone", args: {} },
       } });
     } else {
@@ -323,7 +346,7 @@ export default class Palette extends View {
       const recent = this.recent.map((id) => all.find((e) => e.id === id)).filter(Boolean).slice(0, 5);
       const rest = GROUPS.slice(1).flatMap((g) => all.filter((e) => e.group === g && !recent.includes(e)));
       const others = all.filter((e) => !GROUPS.includes(e.group) && !recent.includes(e));
-      return [...recent.map((e) => ({ e, head: "Recent" })), ...[...rest, ...others].map((e) => ({ e, head: e.group }))];
+      return [...recent.map((e) => ({ e, head: groupLabel("Recent") })), ...[...rest, ...others].map((e) => ({ e, head: groupLabel(e.group) }))];
     }
     const rank = (e) => this.recent.indexOf(e.id);
     return all
@@ -467,7 +490,7 @@ export default class Palette extends View {
                 cx.notify();
               })
               .children(fixed ? list : [v_flex().children(list)])
-          : div().px(16).py(14).text_size(13).text_color(t.dim).child(`Nothing matches "${this.query}". Places are in the picker.`),
+          : div().px(16).py(14).text_size(13).text_color(t.dim).child(`"${this.query}"에 해당하는 항목이 없습니다. 공간과 탭은 이동에서 찾습니다.`),
       );
   }
 }

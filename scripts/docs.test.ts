@@ -45,7 +45,7 @@ describe("CLI examples", () => {
 test("command reference comes from the catalog", () => {
   const page = commandPage(ref.commands);
   expect(page).toContain("## `pane.split`");
-  expect(page).toContain("| `direction` | yes |");
+  expect(page).toContain("| `direction` | 예 |");
   expect(page).toContain("Split a pane.");
   expect(checkMarkdown("docs/commands.md", page, ref)).toEqual([]);
 });

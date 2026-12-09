@@ -90,7 +90,7 @@ pub fn open(need: Need, requests: async_channel::Receiver<Request>, cx: &mut App
 impl Setup {
     /// All discovery, version probes and connection handshakes run off the UI thread.
     fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.run("Connecting to herdr-core…", || Ok((None, None)), window, cx);
+        self.run("herdr-core 연결 중…", || Ok((None, None)), window, cx);
     }
 
     /// Runs `work` and reconnects off the UI thread, then applies the result once.
@@ -114,8 +114,8 @@ impl Setup {
                                 spec: serde_json::json!({
                                     "kind": "toast",
                                     "notification": {
-                                        "title": "Core choice could not be saved",
-                                        "body": format!("Herdr is using the selected core for this launch. {error}"),
+                                        "title": "코어 선택을 저장하지 못했습니다",
+                                        "body": format!("이번 실행에서는 선택한 코어를 사용합니다. {error}"),
                                         "level": "warning",
                                     }
                                 }),
@@ -136,18 +136,18 @@ impl Setup {
     }
 
     fn install(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.run("Installing herdr-core…", || crate::core_bin::install().map(|bin| (Some(bin), None)), window, cx);
+        self.run("herdr-core 설치 중…", || crate::core_bin::install().map(|bin| (Some(bin), None)), window, cx);
     }
 
     fn update(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.run("Updating herdr-core… your terminals keep running.", || crate::core_bin::update().map(|_| (None, None)), window, cx);
+        self.run("herdr-core 업데이트 중… 터미널은 계속 실행됩니다.", || crate::core_bin::update().map(|_| (None, None)), window, cx);
     }
 
     fn choose(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if matches!(self.state, State::Busy(_)) { return; }
-        self.state = State::Busy("Choosing herdr-core…");
+        self.state = State::Busy("herdr-core 선택 중…");
         cx.notify();
-        let paths = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, multiple: false, prompt: Some("Use this herdr-core".into()) });
+        let paths = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, multiple: false, prompt: Some("이 herdr-core 사용".into()) });
         cx.spawn_in(window, async move |this, cx| {
             let paths = paths.await;
             let _ = this.update_in(cx, |this, window, cx| {
@@ -155,7 +155,7 @@ impl Setup {
                 cx.notify();
                 let Ok(Ok(Some(paths))) = paths else { return; };
                 let Some(bin) = paths.into_iter().next() else { return; };
-                this.run("Checking herdr-core…", move || choose_core(bin).map(|(bin, warning)| (Some(bin), warning)), window, cx);
+                this.run("herdr-core 확인 중…", move || choose_core(bin).map(|(bin, warning)| (Some(bin), warning)), window, cx);
             });
         })
         .detach();
@@ -163,12 +163,12 @@ impl Setup {
 
     fn use_windows(&mut self, cx: &mut Context<Self>) {
         if let Err(e) = settings::clear_wsl() {
-            self.state = State::Failed(format!("Cannot save settings: {e}"));
+            self.state = State::Failed(format!("설정을 저장할 수 없습니다: {e}"));
             cx.notify();
             return;
         }
         if !crate::update::relaunch() {
-            self.state = State::Failed("Cannot restart Herdr. Close and reopen it to continue without WSL.".into());
+            self.state = State::Failed("Herdr를 재시작할 수 없습니다. WSL 없이 계속하려면 앱을 닫았다가 다시 여세요.".into());
             cx.notify();
             return;
         }
@@ -182,34 +182,34 @@ impl Setup {
         match &self.need {
             Need::Install => (
                 match wsl {
-                    Some(d) => format!("Herdr needs herdr-core in {d}"),
-                    None => "Herdr needs herdr-core".into(),
+                    Some(d) => format!("Herdr에 herdr-core가 필요합니다: {d}"),
+                    None => "Herdr에 herdr-core가 필요합니다".into(),
                 },
                 match wsl {
-                    Some(d) => format!("herdr-core runs your terminals and agents, and keeps them alive when this window closes. Herdr couldn't find it in WSL ({d})."),
-                    None => "herdr-core runs your terminals and agents, and keeps them alive when this window closes. Herdr couldn't find it on this computer.".into(),
+                    Some(d) => format!("herdr-core는 터미널과 에이전트를 실행하고, 이 창을 닫아도 계속 실행되게 합니다. Herdr가 WSL({d})에서 herdr-core를 찾지 못했습니다."),
+                    None => "herdr-core는 터미널과 에이전트를 실행하고, 이 창을 닫아도 계속 실행되게 합니다. Herdr가 이 컴퓨터에서 herdr-core를 찾지 못했습니다.".into(),
                 },
-                format!("Install it for me puts it in {place} (with hc), like its own installer: {installer}"),
+                format!("설치하기를 고르면 herdr-core 자체 설치 관리자처럼 hc와 함께 {place}에 설치합니다: {installer}"),
             ),
             Need::Connect(error) => (
-                wsl.map_or_else(|| "Herdr can't connect to herdr-core".into(), |d| format!("Herdr can't reach WSL ({d}) or its herdr-core")),
+                wsl.map_or_else(|| "herdr-core에 연결할 수 없습니다".into(), |d| format!("WSL({d}) 또는 그 안의 herdr-core에 연결할 수 없습니다")),
                 error.clone(),
-                "Once you've resolved this, try again.".into(),
+                "문제를 해결한 뒤 다시 시도하세요.".into(),
             ),
             Need::Fix(Mismatch::TooOld { have, need }) => (
-                "Herdr needs a newer herdr-core".into(),
-                format!("Yours is {have}; this Herdr needs {need} or newer. Updating keeps your terminals running."),
-                "Or update it yourself: hc update".into(),
+                "더 새로운 herdr-core가 필요합니다".into(),
+                format!("현재 버전은 {have}입니다. 이 Herdr에는 {need} 이상이 필요합니다. 업데이트해도 터미널은 계속 실행됩니다."),
+                "직접 업데이트하려면: hc update".into(),
             ),
             Need::Fix(Mismatch::Missing(methods)) => (
-                "Herdr needs a newer herdr-core".into(),
-                format!("Your herdr-core can't do everything this Herdr needs ({}). Updating keeps your terminals running.", methods.join(", ")),
-                "Or update it yourself: hc update".into(),
+                "더 새로운 herdr-core가 필요합니다".into(),
+                format!("현재 herdr-core는 이 Herdr에 필요한 기능을 모두 제공하지 못합니다({}). 업데이트해도 터미널은 계속 실행됩니다.", methods.join(", ")),
+                "직접 업데이트하려면: hc update".into(),
             ),
             Need::Fix(Mismatch::Newer { generation }) => (
-                "This Herdr is older than your herdr-core".into(),
-                format!("Your herdr-core speaks a newer protocol (generation {generation}) than this Herdr understands. Update Herdr; your terminals keep running."),
-                format!("Update Herdr: {APP_INSTALL}"),
+                "이 Herdr는 herdr-core보다 오래되었습니다".into(),
+                format!("현재 herdr-core는 이 Herdr가 이해하는 것보다 새로운 프로토콜(generation {generation})을 사용합니다. Herdr를 업데이트하세요. 터미널은 계속 실행됩니다."),
+                format!("Herdr 업데이트: {APP_INSTALL}"),
             ),
         }
     }
@@ -238,9 +238,9 @@ fn choose_core(bin: PathBuf) -> Result<(PathBuf, Option<String>), String> {
         crate::core_bin::version(&bin)
     };
     if version.is_none() {
-        return Err(format!("{} isn't herdr-core (it should answer `--version` with `hc …`)", bin.display()));
+        return Err(format!("{}: herdr-core가 아닙니다(`--version`에 `hc …`로 응답해야 합니다)", bin.display()));
     }
-    let warning = settings::remember_core(&bin.to_string_lossy()).err().map(|e| format!("Cannot save settings: {e}"));
+    let warning = settings::remember_core(&bin.to_string_lossy()).err().map(|e| format!("설정을 저장할 수 없습니다: {e}"));
     Ok((bin, warning))
 }
 
@@ -269,24 +269,24 @@ impl Render for Setup {
             Need::Install => div()
                 .flex()
                 .gap(px(10.0))
-                .child(button("install", "Install it for me", true).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.install(w, cx)))))
-                .child(button("choose", "I have it somewhere…", false).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.choose(w, cx)))))
-                .when(wsl, |d| d.child(button("use-windows", "Continue without WSL", false).when(!busy, |d| d.on_click(cx.listener(|this, _, _, cx| this.use_windows(cx)))))),
+                .child(button("install", "설치하기", true).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.install(w, cx)))))
+                .child(button("choose", "직접 선택…", false).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.choose(w, cx)))))
+                .when(wsl, |d| d.child(button("use-windows", "WSL 없이 계속", false).when(!busy, |d| d.on_click(cx.listener(|this, _, _, cx| this.use_windows(cx)))))),
             Need::Connect(_) => div()
                 .flex()
                 .gap(px(10.0))
-                .child(button("retry", "Retry", true).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.start(w, cx)))))
-                .when(wsl, |d| d.child(button("use-windows", "Continue without WSL", false).when(!busy, |d| d.on_click(cx.listener(|this, _, _, cx| this.use_windows(cx)))))),
+                .child(button("retry", "다시 시도", true).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.start(w, cx)))))
+                .when(wsl, |d| d.child(button("use-windows", "WSL 없이 계속", false).when(!busy, |d| d.on_click(cx.listener(|this, _, _, cx| this.use_windows(cx)))))),
             Need::Fix(Mismatch::Newer { .. }) => div()
                 .flex()
                 .gap(px(10.0))
-                .child(button("quit", "Quit", false).on_click(cx.listener(|_, _, _, cx| cx.quit())))
-                .when(wsl, |d| d.child(button("use-windows", "Continue without WSL", false).on_click(cx.listener(|this, _, _, cx| this.use_windows(cx))))),
+                .child(button("quit", "종료", false).on_click(cx.listener(|_, _, _, cx| cx.quit())))
+                .when(wsl, |d| d.child(button("use-windows", "WSL 없이 계속", false).on_click(cx.listener(|this, _, _, cx| this.use_windows(cx))))),
             Need::Fix(_) => div()
                 .flex()
                 .gap(px(10.0))
-                .child(button("update", "Update herdr-core", true).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.update(w, cx)))))
-                .when(wsl, |d| d.child(button("use-windows", "Continue without WSL", false).when(!busy, |d| d.on_click(cx.listener(|this, _, _, cx| this.use_windows(cx)))))),
+                .child(button("update", "herdr-core 업데이트", true).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.update(w, cx)))))
+                .when(wsl, |d| d.child(button("use-windows", "WSL 없이 계속", false).when(!busy, |d| d.on_click(cx.listener(|this, _, _, cx| this.use_windows(cx)))))),
         };
         div()
             .size_full()

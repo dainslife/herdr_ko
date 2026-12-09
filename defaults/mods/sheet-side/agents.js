@@ -4,7 +4,7 @@ import { agents, terminals, panes, focused, spaces, hc, run, shared, setAgentOrd
 
 const rank = { blocked: 4, done: 3, working: 2, idle: 1 };
 const urgency = status => rank[status] ?? 0;
-const sections = { blocked: "Needs you", done: "Done", working: "Working", idle: "Idle" };
+const sections = { blocked: "확인 필요", done: "완료", working: "작업 중", idle: "대기" };
 export const groupedBySpace = () => shared("agents.sort") === "grouped";
 
 // Keep the same title rules as the shipped Agents list.
@@ -44,10 +44,10 @@ function labelsFor(list) {
 
 function age(ms) {
   const minutes = Math.floor(ms / 60000);
-  if (minutes < 1) return "<1m";
-  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 1) return "<1분";
+  if (minutes < 60) return `${minutes}분`;
   const hours = Math.floor(minutes / 60);
-  return hours < 24 ? `${hours}h` : `${Math.floor(hours / 24)}d`;
+  return hours < 24 ? `${hours}시간` : `${Math.floor(hours / 24)}일`;
 }
 
 function appIcon(program, size, t) {
@@ -59,7 +59,7 @@ function appIcon(program, size, t) {
 
 function mark(t, status, compact = false) {
   if (status === "blocked") return h_flex().h(18).px(compact ? 4 : 6).flex_none().items_center().justify_center().rounded(5)
-    .bg(t.blocked + "26").text_color(t.blocked).text_size(10.5).font_semibold().child(compact ? "!" : "Needs you");
+    .bg(t.blocked + "26").text_color(t.blocked).text_size(10.5).font_semibold().child(compact ? "!" : "확인 필요");
   const slot = h_flex().w(14).flex_none().items_center().justify_center();
   if (status === "working") return slot.child(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.working).spin(900));
   const dot = div().size(7).rounded_full();
@@ -216,13 +216,13 @@ export class AgentList {
         .text_size(11.5).text_color(folded ? t[helperStatus] ?? t.dim : t.dim)
         .when(!forced, btn => btn.h(18).px(3).rounded(4).cursor_pointer()
           .hover(s => s.bg(t.hover).text_color(t.foreground))
-          .on_click(toggle).tooltip(folded ? "Show helpers" : "Hide helpers"))
+          .on_click(toggle).tooltip(folded ? "도우미 표시" : "도우미 숨기기"))
         .child(svg(`mods/workspace-chrome/chevron-${folded ? "right" : "down"}.svg`).size(11))
         .when(folded, btn => btn.child(String(members.length)))))
       .when(this.hovered === a.address, el => el.child(
         div().id(`pin-${a.address}`).p(2).rounded(4).flex_none().text_color(t.dim).cursor_pointer()
           .hover(s => s.bg(t.hover).text_color(t.foreground))
-          .tooltip(a.pinned ? "Unpin" : "Pin to the top")
+          .tooltip(a.pinned ? "고정 해제" : "맨 위에 고정")
           .on_click((_e, cx) => {
             cx.stop_propagation();
             this.togglePin(a, cx);
@@ -297,7 +297,7 @@ export class AgentList {
 
     const titles = labelsFor(ordered.map(({ agent }) => agent));
     const shown = focused()?.agent;
-    const groups = pinned.length ? [{ id: "pinned", label: "Pinned", members: pinned }] : [];
+    const groups = pinned.length ? [{ id: "pinned", label: "고정됨", members: pinned }] : [];
     for (const item of rest) {
       const { agent, state } = item;
       const section = state ?? "idle";

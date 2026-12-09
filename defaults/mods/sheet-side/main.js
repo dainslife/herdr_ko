@@ -32,12 +32,12 @@ export default class SheetSide extends View {
       .bg(t.hover).text_color(t.dim).hover(s => s.bg(t.selected).text_color(t.foreground)).cursor_pointer()
       .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).on_click(() => run("app.palette"))
       .child(image("frame/welcome/herdr.png").size(16).rounded(4).flex_none())
-      .child(div().flex_1().min_w(0).truncate().text_size(12.5).child("Search or run"))
+      .child(div().flex_1().min_w(0).truncate().text_size(12.5).child("검색 또는 실행"))
       .when(Boolean(hint) && width >= 210, el => el.child(div().flex_none().text_size(11).child(hint)));
   }
 
   top(t, narrow, mac, width) {
-    const label = narrow ? "Expand sidebar" : sidebarMode() === "hide" ? "Hide sidebar" : "Fold sidebar";
+    const label = narrow ? "사이드바 펼치기" : sidebarMode() === "hide" ? "사이드바 숨기기" : "사이드바 접기";
     const toggle = this.button(t, "sheet-sidebar-toggle", "sidebar", label,
       toggleSidebar);
     const hasLights = mac && !window()?.fullscreen;
@@ -58,9 +58,9 @@ export default class SheetSide extends View {
   agentsTitle(t) {
     const list = agents();
     const needs = groupedBySpace() ? list.filter(a => a.status === "blocked").length : 0;
-    return h_flex().gap(6).items_center().child("Agents")
+    return h_flex().gap(6).items_center().child("에이전트")
       .when(list.length > 0, el => el.child(div().text_color(t.dim).opacity(0.8).child(String(list.length))))
-      .when(needs > 0, el => el.child(div().text_color(t.blocked).child(`${needs} ${needs === 1 ? "needs" : "need"} you`)));
+      .when(needs > 0, el => el.child(div().text_color(t.blocked).child(`${needs}개 확인 필요`)));
   }
 
   heading(t, title) {
@@ -70,11 +70,11 @@ export default class SheetSide extends View {
 
   footer(t, narrow) {
     const machine = spaces().find(s => s.active)?.machine ?? null;
-    const label = machine ?? "This computer";
+    const label = machine ?? "이 컴퓨터";
     const openMachines = () => openOverlay({ mod: "sheet-side", kind: "popup", width: 220, height: 320,
       props: { menu: "machines" } });
     const { app, mode } = updates();
-    const settings = this.button(t, "sheet-settings", "settings", "Settings", () => run("app.settings"))
+    const settings = this.button(t, "sheet-settings", "settings", "설정", () => run("app.settings"))
       .relative().when(Boolean(app.ready || (app.available && !(mode === "auto" && app.downloading))), el => el.child(div().absolute().top(3).right(3).size(5).rounded_full().bg(t.accent)));
     if (narrow) return h_flex().size_full().items_center().justify_center()
       .child(this.button(t, "sheet-machines", machine ? "server" : "monitor", label, openMachines).w(22))
@@ -115,9 +115,9 @@ export default class SheetSide extends View {
         if (e.pressed_button !== "left") this.cancelSpaceDrag(cx);
       })
       .when(searchRow, el => el.child(h_flex().flex_none().px(8).child(this.search(t, mac, width))))
-      .child(this.heading(t, narrow ? "" : "Spaces").mt(1).mx(narrow ? 0 : 8)
+      .child(this.heading(t, narrow ? "" : "공간").mt(1).mx(narrow ? 0 : 8)
         .when(narrow, el => el.justify_center().px(0))
-        .child(this.button(t, "sheet-new-space", "plus", "New space", () => run("space.new"))))
+        .child(this.button(t, "sheet-new-space", "plus", "새 공간", () => run("space.new"))))
       .child(v_flex().id("sheet-spaces").flex_1().min_h(0).px(narrow ? 0 : 8)
         .overflow_y_scrollbar().mode("hover").track_scroll(this.scroll)
         .on_size_change((_size, cx) => {
@@ -132,17 +132,17 @@ export default class SheetSide extends View {
   agentList(t, narrow) {
     const grouped = groupedBySpace();
     const sort = this.button(t, "sheet-agent-sort", grouped ? "layers" : "clock",
-      `Sort agents: ${grouped ? "Grouped by space" : "Priority"}`,
+      `에이전트 정렬: ${grouped ? "공간별 그룹" : "우선순위"}`,
       () => openOverlay({ mod: "agents", kind: "popup", width: 200, height: 140, props: { sortMenu: true } }));
     return v_flex().size_full().min_h(0).text_size(13)
       .when(!narrow, el => el.child(this.heading(t, this.agentsTitle(t)).mx(8).mt(6).child(sort)))
       .when(!narrow && agents().length === 0, el => el.child(div().px(16).text_size(12).line_height("18px").text_color(t.dim)
-        .tooltip("Older versions and agents inside tmux may not report it.")
-        .child("Agents show up here once they report their status.")))
+        .tooltip("이전 버전이나 tmux 내부의 에이전트는 상태를 보고하지 않을 수 있습니다.")
+        .child("에이전트가 상태를 보고하면 여기에 표시됩니다.")))
       .child(v_flex().id("sheet-agents").flex_1().min_h(0).px(narrow ? 0 : 8)
         .overflow_y_scrollbar().mode("hover").children(this.agents.rows(t, narrow)))
       .when(narrow, el => el.child(h_flex().h(28).flex_none().items_center().justify_center()
-        .child(div().id("sheet-agents-expand").text_color(t.dim).hover(s => s.text_color(t.foreground)).tooltip("Expand sidebar")
+        .child(div().id("sheet-agents-expand").text_color(t.dim).hover(s => s.text_color(t.foreground)).tooltip("사이드바 펼치기")
           .on_click(toggleSidebar).child("»"))));
   }
 

@@ -632,12 +632,12 @@ fn herdr_sidebar_renders_its_lists_and_menus(cx: &mut TestAppContext) {
     cx.update(herdr_shell::init);
     let staged = Staged::new();
     for (props, expected) in [
-        (json!({"part":"spaces"}), "Spaces"),
-        (json!({"part":"agents"}), "Agents"),
-        (json!({"part":"top"}), "Search"),
-        (json!({"part":"foot"}), "This computer"),
-        (json!({"menu":"machines"}), "Manage machines"),
-        (json!({"menu":"space","space":"s1"}), "Color"),
+        (json!({"part":"spaces"}), "공간"),
+        (json!({"part":"agents"}), "에이전트"),
+        (json!({"part":"top"}), "검색 또는 실행"),
+        (json!({"part":"foot"}), "이 컴퓨터"),
+        (json!({"menu":"machines"}), "머신 관리"),
+        (json!({"menu":"space","space":"s1"}), "색상"),
     ] {
         let mut values = fixture(true, props, updates("current", "current"));
         values.insert("checking".into(), json!(true));
@@ -1278,8 +1278,8 @@ fn rebuilt_machine_offers_connect_only_for_identity_mismatch(cx: &mut TestAppCon
         );
         let tree = describe(cx, &staged, "mods/spaces", false, props(), updates("current", "current"), Some(&setup)).unwrap();
         assert_eq!(tree.contains("machine-connect-cloud"), offered, "{state}/{why}: {tree}");
-        assert_eq!(tree.contains("rebuilt ·"), offered, "{tree}");
-        assert_eq!(tree.contains("This machine was rebuilt or replaced. Click to connect to the new one."), offered, "{tree}");
+        assert_eq!(tree.contains("재구축됨 ·"), offered, "{tree}");
+        assert_eq!(tree.contains("이 머신이 다시 만들어졌거나 교체되었습니다. 클릭하면 새 머신에 연결합니다."), offered, "{tree}");
         assert!(!tree.contains("machine-reconnect-"), "reconnect belongs in the machine row: {tree}");
     }
 }
@@ -1291,7 +1291,7 @@ fn machine_logout_warning_tracks_current_remote_state(cx: &mut TestAppContext) {
     for state in ["false", "true", "null", "undefined"] {
         let setup = format!("this.hosts = []; this.added = [{{name:'cloud', target:'host', keeps_running_after_logout:{state}, logout_linger_user:'-alice'}}];");
         let tree = describe(cx, &staged, "mods/machine-add", false, props(), updates("current", "current"), Some(&setup)).unwrap();
-        assert_eq!(tree.contains("Agents on cloud stop when you disconnect"), state == "false", "{tree}");
+        assert_eq!(tree.contains("cloud의 에이전트는 연결을 끊으면 중지됩니다"), state == "false", "{tree}");
         assert_eq!(tree.contains("ma-logout-copy-cloud"), state == "false", "{tree}");
         if state == "false" { assert!(tree.contains("sudo loginctl enable-linger -- -alice"), "{tree}"); }
         let setup = format!("this.machines = [{{name:'cloud', target:'host', state:'connected', keeps_running_after_logout:{state}}}];");
@@ -1422,17 +1422,17 @@ fn settings_sections_and_updates(cx: &mut TestAppContext) {
         let setup = asked.then_some("this.asked = Date.now();");
         let tree = describe(cx, &staged, "frame/settings", true, p, u, setup).unwrap();
         let succeeded = !checking && checked.is_some();
-        assert_eq!(tree.contains("Up to date"), succeeded, "success requires a completed, successful check: {tree}");
+        assert_eq!(tree.contains("최신 상태"), succeeded, "success requires a completed, successful check: {tree}");
         assert_eq!(tree.contains("st-check-updates"), !checking, "checks must be available whenever idle: {tree}");
-        assert!(tree.contains(if checking { "Checking" } else if succeeded { "Up to date" } else { "Check your connection" }), "check status missing: {tree}");
+        assert!(tree.contains(if checking { "확인 중" } else if succeeded { "최신 상태" } else { "연결을 확인하고" }), "check status missing: {tree}");
     }
     for (mode, app, disabled, expected) in [
-        ("off", "current", false, "Automatic checks are off."),
-        ("notify", "available", false, "0.1.1 is available."),
-        ("notify", "downloading", false, "Downloading 0.1.1…"),
-        ("notify", "failed", false, "Try again"),
-        ("notify", "ready", false, "Restart to update"),
-        ("off", "source", true, "Updates are turned off by HERDR_APP_NO_UPDATE."),
+        ("off", "current", false, "자동 확인이 꺼져 있습니다."),
+        ("notify", "available", false, "0.1.1 업데이트 가능."),
+        ("notify", "downloading", false, "0.1.1 다운로드 중…"),
+        ("notify", "failed", false, "다시 시도"),
+        ("notify", "ready", false, "재시작하여 업데이트"),
+        ("off", "source", true, "HERDR_APP_NO_UPDATE로 업데이트가 꺼져 있습니다."),
     ] {
         let mut p = props();
         p["section"] = json!("updates");
@@ -1443,7 +1443,7 @@ fn settings_sections_and_updates(cx: &mut TestAppContext) {
         let tree = describe(cx, &staged, "frame/settings", true, p, u, None).unwrap();
         assert!(tree.contains(expected), "updates/{mode}/{app}: {tree}");
         assert_eq!(tree.contains("st-check-updates"), !disabled, "{tree}");
-        assert!(!tree.contains("Check your connection"), "no metadata check failed: {tree}");
+        assert!(!tree.contains("연결을 확인하고"), "no metadata check failed: {tree}");
     }
     eprintln!("settings cases: {:?}", start.elapsed());
 }
@@ -1455,7 +1455,7 @@ fn settings_can_check_again_when_both_updates_are_available(cx: &mut TestAppCont
     let mut update = updates("available", "ready");
     update["mode"] = json!("off");
     let tree = describe(cx, &staged, "frame/settings", true, json!({"section":"updates"}), update, None).unwrap();
-    for label in ["Download", "Update herdr-core", "Check now"] {
+    for label in ["다운로드", "herdr-core 업데이트", "지금 확인"] {
         assert!(tree.contains(label), "{label}: {tree}");
     }
     assert_eq!(tree.matches("st-check-updates").count(), 1, "{tree}");
@@ -1466,9 +1466,9 @@ fn settings_keeps_restart_available_while_a_newer_update_is_offered(cx: &mut Tes
     cx.update(herdr_shell::init);
     let staged = Staged::new();
     for (app, status, download) in [
-        ("available", "0.1.2 is available.", Some("Download")),
-        ("failed", "Download failed. offline", Some("Try again")),
-        ("downloading", "Downloading 0.1.2…", None),
+        ("available", "0.1.2 업데이트 가능.", Some("다운로드")),
+        ("failed", "다운로드 실패. offline", Some("다시 시도")),
+        ("downloading", "0.1.2 다운로드 중…", None),
     ] {
         let mut u = updates(app, "current");
         u["mode"] = json!("notify");
@@ -1476,8 +1476,8 @@ fn settings_keeps_restart_available_while_a_newer_update_is_offered(cx: &mut Tes
         u["app"]["available"] = json!("0.1.2");
         let tree = describe(cx, &staged, "frame/settings", true, json!({"section":"updates"}), u, None).unwrap();
         assert!(tree.contains(status), "{app}: {tree}");
-        assert!(tree.contains("0.1.1 is ready. Restart to install it."), "{app}: {tree}");
-        assert!(tree.contains("Restart to update"), "{app}: {tree}");
+        assert!(tree.contains("0.1.1 준비 완료. 설치하려면 재시작하세요."), "{app}: {tree}");
+        assert!(tree.contains("재시작하여 업데이트"), "{app}: {tree}");
         assert_eq!(tree.contains("st-app-download"), download.is_some(), "{app}: {tree}");
         if let Some(label) = download {
             assert!(tree.contains(label), "{app}: {tree}");
@@ -1511,7 +1511,7 @@ fn update_dots_stay_quiet_during_an_automatic_download(cx: &mut TestAppContext) 
             assert_eq!(tree.contains(marker), dot, "{entry}/{mode}/{app}/{ready}: {tree}");
             if entry == "frame/settings" && app == "downloading" {
                 let version = u["app"]["available"].as_str().unwrap();
-                assert!(tree.contains(&format!("Downloading {version}…")), "{tree}");
+                assert!(tree.contains(&format!("{version} 다운로드 중…")), "{tree}");
             }
         }
     }
@@ -1622,7 +1622,7 @@ fn settings_keep_notes_in_the_whats_new_window(cx: &mut TestAppContext) {
     p["notes"] = notes;
     let tree = describe(cx, &staged, "frame/whatsnew", true, p, update, None).unwrap();
     assert!(tree.contains("Newest details") && tree.contains("Older details"));
-    assert!(tree.contains("Also fixed") && tree.contains("Newest fix"));
+    assert!(tree.contains("그 외 수정") && tree.contains("Newest fix"));
     assert!(tree.contains("Oct 26") && !tree.contains("2026-10-26"));
 }
 
@@ -1642,7 +1642,7 @@ fn local_state_and_overlay_initial_descriptions(cx: &mut TestAppContext) {
             Some(&format!("this.page = {page};")),
         )
         .unwrap();
-        let expected = ["Herdr runs your terminals in the background", "Add your other machines", "Choose your panels", "Make it yours"][page - 1];
+        let expected = ["Herdr는 터미널을 백그라운드에서 실행합니다", "다른 머신 추가", "패널 선택", "내게 맞게 만들기"][page - 1];
         assert!(tree.contains(expected), "welcome page {page}: {tree}");
     }
     for setup in ["", "this.sent = true;", "this.error = 'Fixture error';"] {
@@ -1664,7 +1664,7 @@ fn local_state_and_overlay_initial_descriptions(cx: &mut TestAppContext) {
             );
         } else {
             assert!(
-                tree.contains(if setup.contains("sent") { "Sent. Thanks" } else { "Fixture error" }),
+                tree.contains(if setup.contains("sent") { "보냈습니다" } else { "Fixture error" }),
                 "{tree}"
             );
         }
@@ -1681,7 +1681,7 @@ fn local_state_and_overlay_initial_descriptions(cx: &mut TestAppContext) {
         )
         .unwrap();
         // The query sits in a native text field; what the list shows tells it apart.
-        let expected = if query == "settings" { "Settings" } else { "Nothing matches" };
+        let expected = if query == "settings" { "설정" } else { "해당하는 항목이 없습니다" };
         assert!(tree.contains(expected), "palette query {query}: {tree}");
     }
     // Reviewed overlay contract table, not extracted from arbitrary JS call sites.
@@ -1711,7 +1711,7 @@ fn local_state_and_overlay_initial_descriptions(cx: &mut TestAppContext) {
         let tree = describe(cx, &staged, entry, true, p, updates("current", "current"), None).unwrap();
         if patch["tab"] == "pane" {
             let at = |label: &str| tree.find(label).unwrap_or_else(|| panic!("{label} missing: {tree}"));
-            assert!(at("Rename") < at("Split right"), "Rename leads the pane menu: {tree}");
+            assert!(at("이름 변경") < at("오른쪽으로 분할"), "이름 변경 leads the pane menu: {tree}");
         }
     }
     eprintln!("18 local-state/overlay cases, each twice: {:?}", start.elapsed());
@@ -1827,13 +1827,13 @@ fn status_bar_shows_the_real_palette_key(cx: &mut TestAppContext) {
     let mut bound = fixture(true, props(), updates("current", "current"));
     bound.insert("keys".into(), json!([{"section":"global","keys":"ctrl-p","action":"app.palette"}]));
     let tree = describe_with_values(cx, &staged, "mods/workspace-status", bound, None).unwrap();
-    assert!(tree.contains("Ctrl P  commands"), "hint must show the real binding: {tree}");
+    assert!(tree.contains("Ctrl P  명령"), "hint must show the real binding: {tree}");
     assert!(!tree.contains("⇧ P"), "stale hardcoded hint: {tree}");
 
     let mut unbound = fixture(true, props(), updates("current", "current"));
     unbound.insert("keys".into(), json!([{"section":"global","keys":"ctrl-k","action":"app.help"}]));
     let tree = describe_with_values(cx, &staged, "mods/workspace-status", unbound, None).unwrap();
-    assert!(tree.contains("text \"commands\""), "unbound hint still offers commands without inventing a key: {tree}");
+    assert!(tree.contains("text \"명령\""), "unbound hint still offers commands without inventing a key: {tree}");
 }
 
 #[gpui::test]
@@ -1868,7 +1868,7 @@ fn settings_machines_shows_wsl_distros_on_windows(cx: &mut TestAppContext) {
     assert!(calls.borrow().unexpected.is_empty(), "{:?}", calls.borrow().unexpected);
     assert!(tree.contains("st-wsl-button"), "WSL dropdown button must render on This computer: {tree}");
     // The hint only appears once settings.json accepted the choice (save sets person.wsl).
-    assert!(tree.contains("Restart to switch to Debian"), "the chosen distro must be saved and offered a restart: {tree}");
+    assert!(tree.contains("Debian(으)로 전환하려면 재시작"), "the chosen distro must be saved and offered a restart: {tree}");
 
     assert!(tree.contains("st-wsl-restart"), "the pending choice must offer Restart: {tree}");
 
@@ -1921,9 +1921,9 @@ fn settings_machines_shows_wsl_distros_on_windows(cx: &mut TestAppContext) {
         Some("this.wslDistros = ['Ubuntu']; this.person.wsl = 'Ubuntu';"),
     )
     .unwrap();
-    assert!(tree4.contains("Restart to switch to Ubuntu"), "pending distro must be explicit: {tree4}");
+    assert!(tree4.contains("Ubuntu(으)로 전환하려면 재시작"), "pending distro must be explicit: {tree4}");
     assert!(tree4.contains("st-wsl-button") && tree4.contains("Ubuntu (WSL)"), "selector must show the saved choice: {tree4}");
-    assert!(tree4.contains("Connected · hc"), "active connection must remain visible: {tree4}");
+    assert!(tree4.contains("연결됨 · hc"), "active connection must remain visible: {tree4}");
     let mut local_lines = tree4.lines().skip_while(|line| !line.contains("st-local-machine"));
     let local_row = local_lines.next().expect("This computer row");
     let indent = local_row.len() - local_row.trim_start().len();
@@ -1966,12 +1966,12 @@ fn settings_wsl_distinguishes_active_and_pending_distros(cx: &mut TestAppContext
         Some("this.wslDistros = ['Ubuntu', 'Debian']; this.person.wsl = 'Debian';"),
     ).unwrap();
     assert!(tree.contains("WSL (Ubuntu)"), "active distro remains Ubuntu until restart: {tree}");
-    assert!(tree.contains("Restart to switch to Debian"), "pending distro must be explicit even before core version arrives: {tree}");
+    assert!(tree.contains("Debian(으)로 전환하려면 재시작"), "pending distro must be explicit even before core version arrives: {tree}");
     assert!(tree.contains("st-wsl-restart"), "restart must not depend on the core version check: {tree}");
 }
 
 #[gpui::test]
-fn status_bar_counts_agents_in_the_singular_and_the_plural(cx: &mut TestAppContext) {
+fn status_bar_counts_agents(cx: &mut TestAppContext) {
     cx.update(herdr_shell::init);
     let staged = Staged::new();
     let agent = |n: u32| json!({"address":format!("t{n}"),"pane":format!("p{n}"),"space":"s1","space_name":"Local","tab":"tab1","tab_index":1,"tab_name":"Build","status":"blocked","app":"pi","program":null,"title":"Build","seq":n,"focused":n==1});
@@ -1979,12 +1979,12 @@ fn status_bar_counts_agents_in_the_singular_and_the_plural(cx: &mut TestAppConte
     let mut one = fixture(true, props(), updates("current", "current"));
     one.insert("agents".into(), json!([agent(1)]));
     let tree = describe_with_values(cx, &staged, "mods/workspace-status", one, None).unwrap();
-    assert!(tree.contains("1 agent") && !tree.contains("1 agents"), "one agent is singular: {tree}");
-    assert!(tree.contains("1 needs you"), "one blocked agent needs you: {tree}");
+    assert!(tree.contains("에이전트 1개"), "one agent: {tree}");
+    assert!(tree.contains("1개 확인 필요"), "one blocked agent needs you: {tree}");
 
     let mut two = fixture(true, props(), updates("current", "current"));
     two.insert("agents".into(), json!([agent(1), agent(2)]));
     let tree = describe_with_values(cx, &staged, "mods/workspace-status", two, None).unwrap();
-    assert!(tree.contains("2 agents"), "two agents are plural: {tree}");
-    assert!(tree.contains("2 need you") && !tree.contains("2 needs you"), "two blocked agents need you: {tree}");
+    assert!(tree.contains("에이전트 2개"), "two agents: {tree}");
+    assert!(tree.contains("2개 확인 필요"), "two blocked agents need you: {tree}");
 }

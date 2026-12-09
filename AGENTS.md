@@ -19,6 +19,9 @@ file wins on translation and fork release policy.
   `herdr-core`, `hc`, `settings.json`, `keys.json`, and command names verbatim.
 - One concept, one Korean term. `GLOSSARY.md` is the termbase; add a row before
   using an unlisted rendering.
+- Agent-facing docs stay English: `defaults/AGENTS.md` (the guide users' agents
+  read) and `src/SKILL.md` (`--skill`). Translate user-facing UI and docs, not
+  agent instructions. This harness and `GLOSSARY.md` also stay English.
 - Source-first: read the screen, command, or code path and know the
   consequence before translating. Never invent behavior or soften a warning.
 - Preserve meaning and structure: no omissions, additions, or "helpful"
@@ -118,8 +121,8 @@ target/debug/herdr-app shot /tmp/herdr-ko/settings-look.png
 | Command descriptions | `src/commands.rs` (`about`) | Feeds `herdr-app commands` and `docs/commands.md`. |
 | Native UI | `src/setup.rs`, `src/window.rs`, `src/terminal.rs`, `src/macos.rs` | Setup/errors/notices, macOS menu. Tests pin copy. |
 | App metadata | `scripts/package` (`Info.plist`) | Camera/microphone/AppleEvents permission prompts. |
-| User's agent guide | `defaults/AGENTS.md` | ~14k words, embedded, written to the user's home. Tests pin tokens. |
-| Agent skill | `src/SKILL.md` | Printed by `--skill`; `tests/skill.rs` compares it and `hc --skill`. |
+| User's agent guide | `defaults/AGENTS.md` | Keep English. Read by agents, not end users; tests pin tokens. |
+| Agent skill | `src/SKILL.md` | Keep English. Printed by `--skill`; `tests/skill.rs` compares it and `hc --skill`. |
 | User docs | `README.md`, `docs/*.md` | Translate README in place. `docs/commands.md` is generated. |
 | Release notes | `CHANGELOG.md` | Korean sections for fork releases; leave old upstream entries. |
 | Fonts/assets | `assets/fonts/*` | Bundle Pretendard for UI and a Korean-capable monospace; keep licenses. |
@@ -131,8 +134,8 @@ product/agent names, `herdr-core`, `hc`, or code fences/inline code.
 ## Translation loop (TEP + LQA)
 
 Work in batches by screen or document; one batch = one commit. Suggested order:
-frame screens → core mods → native UI → README/docs → `defaults/AGENTS.md`
-and `src/SKILL.md` → win98 game text.
+frame screens → core mods → native UI → README/docs → win98 game text.
+Leave agent-facing docs English.
 
 1. **Source read** — `rg` the term/string in `defaults/AGENTS.md`,
    `src/commands.rs`, and `docs/`; read the code path for destructive actions.
@@ -220,10 +223,9 @@ string's context, stop and fix the glossary first.
   explicit anchor: `<a id="keys-keysjson"></a>` before `## 키(keys.json)`.
 - `docs/commands.md` is generated from `src/commands.rs` `about`; translate
   `about`, run `just docs-generate`, never hand-edit the page.
-- `defaults/AGENTS.md`: keep the literal `## The person` heading prefix and
-  every backticked command/settings token; run the `the_guide_` tests.
-- `src/SKILL.md`: keep command examples and the literal `hc --skill`;
-  `tests/skill.rs` compares output.
+- Keep `defaults/AGENTS.md` and `src/SKILL.md` English. They are agent
+  instructions, not user docs; don't translate them even if asked to translate
+  "all docs".
 - Security, privacy, license, and destructive text: back-translate and get the
   user's explicit review before release.
 

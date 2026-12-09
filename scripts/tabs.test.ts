@@ -173,7 +173,7 @@ test("a shell's title never replaces its tab's name", () => {
   const shell = { program: { name: "zsh", key: "zsh" }, title: "vim notes.md" };
   expect(label({ name: "", named: false }, shell)).toBe("zsh");
   expect(label({ name: "notes", named: true }, shell)).toBe("notes");
-  expect(label({ name: "", named: false }, undefined)).toBe("Terminal");
+  expect(label({ name: "", named: false }, undefined)).toBe("터미널");
 });
 
 const sheetSource = await readFile(new URL("../defaults/mods/sheet-tabs/main.js", import.meta.url), "utf8");
@@ -229,7 +229,7 @@ test("closing and moving tabs keeps overflow counts and popup targets tied to ea
   };
   const clickMore = (root: Element, side: string, count: number) => {
     const button = root.findById(`more-${side}`)!;
-    expect(button.calls.accessibility_label).toEqual([`${count} more tabs`]);
+    expect(button.calls.accessibility_label).toEqual([`탭 ${count}개 더`]);
     (button.calls.on_click[0] as () => void)();
   };
   const root = sheet.render();

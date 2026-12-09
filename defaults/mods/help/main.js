@@ -6,12 +6,12 @@ import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { keys, props, closeOverlay, theme, window } from "herdr";
 
 const GROUPS = [
-  ["spaces", /^space\./],
-  ["tabs", /^tab\./],
-  ["panes", /^pane\./],
-  ["agents", /^agent\./],
-  ["terminal", /^terminal\.|^send:/],
-  ["window", /./],
+  ["공간", /^space\./],
+  ["탭", /^tab\./],
+  ["페인", /^pane\./],
+  ["에이전트", /^agent\./],
+  ["터미널", /^terminal\.|^send:/],
+  ["창", /./],
 ];
 
 function formatShortcut(keys, mac) {
@@ -62,7 +62,7 @@ function formatShortcut(keys, mac) {
 }
 
 function label(action) {
-  if (action.startsWith("send:")) return "type " + JSON.stringify(action.slice(5));
+  if (action.startsWith("send:")) return "입력 " + JSON.stringify(action.slice(5));
   const [name, arg] = action.split(":");
   const words = name.replace(/[._]/g, " ");
   return arg ? `${words} ${arg}` : words;
@@ -71,7 +71,7 @@ function label(action) {
 export default class Help extends View {
   init(_props, cx) {
     this.filter = "";
-    this.input = InputState.new({ placeholder: "Type to filter…" });
+    this.input = InputState.new({ placeholder: "필터 입력…" });
     this.input.on("change", (_e, cx) => { this.filter = this.input.value(); cx.notify(); });
     this.input.focus();
     cx.timer.after(600, () => this.input.focus());
@@ -106,7 +106,7 @@ export default class Help extends View {
           .h(22)
           .items_center()
           .justify_between()
-          .child(div().text_size(15).font_semibold().text_color(t.foreground).child("Keybinds"))
+          .child(div().text_size(15).font_semibold().text_color(t.foreground).child("키 바인딩"))
           .child(div().id("help-esc").px(6).py(2).rounded(5).text_size(11).text_color(t.dim).cursor_pointer().hover((s) => s.bg(t.hover).text_color(t.foreground)).on_click(() => closeOverlay(props().overlay)).child("Esc")),
       )
       .child(Input.new(this.input).h(36).flex_none().px(10).rounded(9).border_1().border_color(t.accent).bg(t.background).text_size(12.8).text_color(t.foreground))

@@ -149,7 +149,7 @@ fn launch_failure(record: &Value, output: &str) -> Option<String> {
     }
     let lines = output.lines().filter(|l| !l.trim().is_empty()).collect::<Vec<_>>();
     let tail = lines[lines.len().saturating_sub(5)..].join("\n");
-    Some(if tail.is_empty() { format!("Exit code {code}") } else { format!("Exit code {code}\n{tail}") })
+    Some(if tail.is_empty() { format!("종료 코드 {code}") } else { format!("종료 코드 {code}\n{tail}") })
 }
 
 /// The shipped layouts (defaults/layouts): `main` is Herdr's window (spaces
@@ -759,7 +759,7 @@ impl AppWindow {
         w.publish_layout_options();
         w.show_layout_notes(window, cx);
         if let Some((n, gone)) = missing {
-            let note = json!({ "title": format!("{n} needs mods that aren't here"), "body": format!("Showing Herdr instead. Missing: {}. Your {n} layout file is still there.", gone.join(", ")), "level": "info", "timeout": 12000 });
+            let note = json!({ "title": format!("{n} 레이아웃에 필요한 모드가 없습니다"), "body": format!("대신 Herdr의 레이아웃을 표시합니다. 없는 모드: {}. {n} 레이아웃 파일은 그대로 있습니다.", gone.join(", ")), "level": "info", "timeout": 12000 });
             w.open_overlay(mods::new_overlay_id(), json!({ "kind": "toast", "notification": note }), window, cx);
         }
 
@@ -801,7 +801,7 @@ impl AppWindow {
                             ) {
                                 Ok(()) => json!({ "path": path }),
                                 Err(error) => {
-                                    json!({ "error": format!("cannot save screenshot: {error:#}") })
+                                    json!({ "error": format!("스크린샷을 저장하지 못했습니다: {error:#}") })
                                 }
                             };
                             let _ = reply.send(body);
@@ -927,7 +927,7 @@ impl AppWindow {
                     if failures == 3 && let (Some(message), Some(id)) = (message, notice.as_ref()) {
                         if this.update_in(cx, |this, window, cx| {
                             this.open_overlay(id.clone(), json!({"kind":"toast", "notification":{
-                                "title":message, "body":"Herdr will reconnect automatically. Your last layout is kept.", "level":"warning"
+                                "title":message, "body":"Herdr가 자동으로 다시 연결합니다. 마지막 레이아웃은 유지됩니다.", "level":"warning"
                             }}), window, cx);
                         }).is_err() { return; }
                     }
@@ -1434,7 +1434,7 @@ impl AppWindow {
     /// What installing layouts kept of the person's own, as toasts.
     fn show_layout_notes(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         for clone in mods::take_sync_notes() {
-            let n = json!({ "title": format!("Your edits are in {clone}"), "body": "Herdr's own layouts and mods can't be changed: clone one to make it yours.", "level": "info", "timeout": 12000 });
+            let n = json!({ "title": format!("수정한 내용은 {clone}에 있습니다"), "body": "Herdr 자체 레이아웃과 모드는 변경할 수 없습니다. 하나를 복제해 내 것으로 만드세요.", "level": "info", "timeout": 12000 });
             self.open_overlay(mods::new_overlay_id(), json!({ "kind": "toast", "notification": n }), window, cx);
         }
     }
@@ -2430,7 +2430,7 @@ impl AppWindow {
                     if notify {
                         tracing::warn!("layout on {machine:?} unavailable: {error}");
                         slot.notified_error = Some(error.clone());
-                        self.layout_notice("Layout unavailable", &format!("{}: {error}", if machine.is_empty() { "This machine" } else { &machine }), window, cx);
+                        self.layout_notice("레이아웃을 사용할 수 없습니다", &format!("{}: {error}", if machine.is_empty() { "이 머신" } else { &machine }), window, cx);
                     }
                     continue;
                 }
@@ -2447,7 +2447,7 @@ impl AppWindow {
                 changed = true;
             }
             if conflict {
-                self.layout_notice("Layout changed elsewhere", "The other screen's layout is shown.", window, cx);
+                self.layout_notice("레이아웃이 다른 곳에서 변경되었습니다", "다른 화면의 레이아웃을 표시합니다.", window, cx);
             }
         }
         if let Some(machines) = machines {
@@ -2458,9 +2458,9 @@ impl AppWindow {
                 let Some(name) = machine["name"].as_str() else { continue };
                 let state = machine["state"].as_str().unwrap_or("unavailable");
                 let reason = (state != "connected").then(|| machine["why"].as_str().map(str::to_owned).unwrap_or_else(|| match state {
-                    "needs_update" => format!("{name} needs a core update; run hc machine update {name}"),
-                    "needs_login" => format!("{name} needs login; run hc machine login {name}"),
-                    _ => format!("{name} is {state}"),
+                    "needs_update" => format!("{name} 코어 업데이트가 필요합니다. hc machine update {name} 실행"),
+                    "needs_login" => format!("{name} 로그인이 필요합니다. hc machine login {name} 실행"),
+                    _ => format!("{name}: {state}"),
                 }));
                 let slot = self.documents.entry(name.to_owned()).or_default();
                 slot.connection(state == "connected", machine["since_ms"].as_u64(), reason);
@@ -2531,7 +2531,7 @@ impl AppWindow {
                     Ok(true) => {}
                     Err((name, error)) => {
                         tracing::warn!(mod_name = %name, "link.js: {error}");
-                        this.error_notice(&format!("Link handler {name} failed"), &error, window, cx);
+                        this.error_notice(&format!("{name} 링크 핸들러 실패"), &error, window, cx);
                         this.link_errors.insert(name, error);
                     }
                 }
@@ -2649,7 +2649,7 @@ impl AppWindow {
         let name = rec
             .and_then(|r| r.get("name").and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_owned))
             .or_else(|| app.as_deref().map(crate::programs::name))
-            .unwrap_or_else(|| "An agent".into());
+            .unwrap_or_else(|| "에이전트".into());
         // A sub-agent lives where its top agent does.
         let home = self.root_agent(addr);
         let place = self.model.pane_of(&home).and_then(|pane| {
@@ -2657,8 +2657,8 @@ impl AppWindow {
             Some(format!("{} / {}", self.model.space_name(p, &self::home()), Model::tab_name(p, c)))
         });
         let (title, level) = match alert {
-            model::Alert::Blocked => (format!("{name} needs you"), "error"),
-            model::Alert::Done => (format!("{name} finished"), "info"),
+            model::Alert::Blocked => (format!("{name} 확인 필요"), "error"),
+            model::Alert::Done => (format!("{name} 완료"), "info"),
         };
         let notification = json!({
             "title": title, "body": place, "level": level,
@@ -2874,7 +2874,7 @@ impl AppWindow {
             }).await;
             if let Some(body) = failure {
                 let _ = this.update_in(cx, |this, window, cx| {
-                    this.open_overlay(mods::new_overlay_id(), json!({"kind":"toast", "notification":{"title":"Terminal failed to start", "body":body, "level":"error"}}), window, cx);
+                    this.open_overlay(mods::new_overlay_id(), json!({"kind":"toast", "notification":{"title":"터미널을 시작하지 못했습니다", "body":body, "level":"error"}}), window, cx);
                 });
             }
         }).detach();
@@ -2894,10 +2894,10 @@ impl AppWindow {
     fn require_document(&self, machine: Option<&str>) -> Result<(), String> {
         match self.documents.get(machine.unwrap_or("")) {
             Some(slot) if slot.available => Ok(()),
-            Some(slot) => Err(slot.error.clone().unwrap_or_else(|| "This machine's layout is unavailable. Try again when it reconnects.".into())),
+            Some(slot) => Err(slot.error.clone().unwrap_or_else(|| "이 머신의 레이아웃을 사용할 수 없습니다. 다시 연결되면 다시 시도하세요.".into())),
             None => Err(match machine {
-                Some(m) => format!("Herdr has no machine called {m}. See hc machine ls; machines added with --temp stay out of Herdr."),
-                None => "This machine's layout is unavailable. Try again when it reconnects.".into(),
+                Some(m) => format!("Herdr에 {m} 머신이 없습니다. hc machine ls를 확인하세요. --temp로 추가한 머신은 Herdr에 표시되지 않습니다."),
+                None => "이 머신의 레이아웃을 사용할 수 없습니다. 다시 연결되면 다시 시도하세요.".into(),
             }),
         }
     }
@@ -2956,7 +2956,7 @@ impl AppWindow {
                     }
                     result => result,
                 }
-            }).map_err(|e| format!("cannot start a terminal: {e:#}"));
+            }).map_err(|e| format!("터미널을 시작하지 못했습니다: {e:#}"));
             (launch, result)
         });
         cx.spawn_in(window, async move |this, cx| {
@@ -3241,11 +3241,11 @@ impl AppWindow {
             return Ok(json!({ "pane": p }));
         }
         if !self.live.contains_key(addr) { return Err(format!("no running terminal {addr:?}")); }
-        if self.changing_terminals.contains(addr) { return Err("This terminal already has a pane change in progress.".into()); }
+        if self.changing_terminals.contains(addr) { return Err("이 터미널은 이미 페인 변경이 진행 중입니다.".into()); }
         let space = self.model.active_space().map(|p| p.id.clone()).ok_or("no space to keep it in")?;
         let machine = self.machine_of(&space);
         if addr.split_once('/').map(|(m, _)| m) != machine.as_deref() {
-            return Err("A terminal's pane must stay on its own machine.".into());
+            return Err("터미널의 페인은 터미널과 같은 머신에 있어야 합니다.".into());
         }
         self.require_document(machine.as_deref())?;
         let target = matches!(place, "right" | "down").then(|| self.model.focused_pane()).flatten();
@@ -3265,7 +3265,7 @@ impl AppWindow {
     /// Parking changes labels/keep in the background; only a successful reply removes the pane.
     fn park_terminal(&mut self, addr: &str, window: &mut Window, cx: &mut Context<Self>) -> Result<Value, String> {
         self.require_document(addr.split_once('/').map(|(m, _)| m))?;
-        if self.changing_terminals.contains(addr) { return Err("This terminal already has a pane change in progress.".into()); }
+        if self.changing_terminals.contains(addr) { return Err("이 터미널은 이미 페인 변경이 진행 중입니다.".into()); }
         self.start_terminal_change(addr.to_owned(), TerminalChange::Park, window, cx);
         Ok(json!({"pending":true,"terminal":addr}))
     }
@@ -3307,7 +3307,7 @@ impl AppWindow {
         self.changing_terminals.remove(&address);
         if let Err(error) = result {
             tracing::error!("terminal change for {address} failed: {error}");
-            if !self.draining { self.layout_notice("Could not change terminal pane", &error, window, cx); }
+            if !self.draining { self.layout_notice("터미널 페인을 변경하지 못했습니다", &error, window, cx); }
             return;
         }
         match change {
@@ -3442,7 +3442,7 @@ impl AppWindow {
     }
 
     fn command_error(&mut self, name: &str, error: &str, window: &mut Window, cx: &mut Context<Self>) {
-        let spec = json!({"kind":"toast", "notification":{"title":format!("{name} failed"),"body":error,"level":"error"}});
+        let spec = json!({"kind":"toast", "notification":{"title":format!("{name} 실패"),"body":error,"level":"error"}});
         self.open_overlay(mods::new_overlay_id(), spec, window, cx);
     }
 
@@ -3602,19 +3602,19 @@ impl AppWindow {
                 let id = Self::owned(&args, "id").or_else(|| self.model.active.clone());
                 let current = id.as_deref().and_then(|i| self.model.space(i)).map(|p| p.name.clone());
                 args["id"] = json!(id);
-                ("rename space", "empty: named after its folder", current)
+                ("공간 이름 변경", "비워 두면 폴더 이름으로 지정합니다", current)
             }
             "pane.rename" => {
                 let id = Self::owned(&args, "pane").or_else(|| self.model.focused_pane());
                 let current = id.as_deref().and_then(|i| self.model.tab_of(i)?.root.find(i)?.title.clone());
                 args["pane"] = json!(id);
-                ("rename pane", "empty: unnamed", current)
+                ("페인 이름 변경", "비워 두면 이름 없음", current)
             }
             _ => {
                 let id = Self::owned(&args, "id").or_else(|| self.model.active_tab().map(|c| c.id.clone()));
                 let current = id.as_deref().and_then(|i| self.model.tab(i)).map(|c| c.name.clone());
                 args["id"] = json!(id);
-                ("rename tab", "empty: its number", current)
+                ("탭 이름 변경", "비워 두면 번호로 지정합니다", current)
             }
         };
         // Once: a second rename press closes the open prompt instead of stacking another.
@@ -3636,11 +3636,11 @@ impl AppWindow {
                 let Some(p) = self.model.space(&id) else { return self.fail(format!("no space {id:?}")) };
                 if a.get("confirmed").and_then(Value::as_bool) != Some(true) {
                     if !person {
-                        return self.fail("space.close ends its terminals: pass confirmed: true");
+                        return self.fail("space.close는 터미널을 종료합니다. confirmed: true를 지정하세요");
                     }
                     let panes: usize = p.tabs.iter().map(|c| c.root.panes().len()).sum();
-                    let detail = format!("{} \u{2014} {} tabs, {} terminals", self.model.space_name(p, &home()), p.tabs.len(), panes);
-                    self.confirm("Close space?", &detail, "space.close", json!({ "id": id, "confirmed": true }), window, cx);
+                    let detail = format!("{} — 탭 {}개, 터미널 {}개", self.model.space_name(p, &home()), p.tabs.len(), panes);
+                    self.confirm("공간을 닫을까요?", &detail, "space.close", json!({ "id": id, "confirmed": true }), window, cx);
                     return;
                 }
                 let addrs = self.model.remove_space(&id);
@@ -4010,12 +4010,12 @@ impl AppWindow {
                 let home = mods::app_dir();
                 let to = match clone_destination(&home, &name, Self::owned(a, "as"), &self.person.layouts) {
                     Ok(to) => to,
-                    Err(e) => return self.fail(format!("cannot clone layout: {e}")),
+                    Err(e) => return self.fail(format!("레이아웃을 복제하지 못했습니다: {e}")),
                 };
                 let had_choices = self.person.layouts[&name].as_object().is_some_and(|saved| !saved.is_empty());
                 let warning = match clone_layout(&home, &name, &to) {
                     Ok(warning) => warning,
-                    Err(e) => return self.fail(format!("cannot clone layout: {e}")),
+                    Err(e) => return self.fail(format!("레이아웃을 복제하지 못했습니다: {e}")),
                 };
                 self.watched.settings = None;
                 self.reload_config(window, cx);
@@ -4025,7 +4025,7 @@ impl AppWindow {
                 self.switch_layout(Some(&to), window, cx);
                 if let Some(warning) = warning && warning.has_choices.unwrap_or(had_choices) {
                     tracing::warn!("cannot copy layout options from {name} to {to}: {}", warning.error);
-                    self.layout_notice("Layout options weren’t copied", "The duplicate starts with default options because settings.json could not be used.", window, cx);
+                    self.layout_notice("레이아웃 옵션을 복사하지 못했습니다", "settings.json을 사용할 수 없어 복제본은 기본 옵션으로 시작합니다.", window, cx);
                 }
                 return;
             }
@@ -4033,7 +4033,7 @@ impl AppWindow {
                 let name = Self::arg(a, "name").unwrap_or_default();
                 let to = Self::owned(a, "as").unwrap_or_else(|| format!("{name}-copy"));
                 if let Err(e) = mods::clone_mod(name, &to) {
-                    return self.fail(format!("cannot clone mod: {e}"));
+                    return self.fail(format!("모드를 복제하지 못했습니다: {e}"));
                 }
                 self.sync_folders(window, cx);
             }
@@ -4043,7 +4043,7 @@ impl AppWindow {
                     Err(e) => return self.fail(format!("layout: {e}")),
                 };
                 if layout_sync::without_clicks(&self.chrome, &n) != self.chrome {
-                    return self.fail("Only supported click/look fields can change on Herdr's own layouts: clone one for other changes");
+                    return self.fail("Herdr 자체 레이아웃에서는 지원되는 click/look 필드만 변경할 수 있습니다. 다른 변경은 레이아웃을 복제해 하세요");
                 }
                 let mut state = layout_sync::State::between(&self.file_chrome, &n);
                 if n.look.theme == self.chrome.look.theme {
@@ -4061,7 +4061,7 @@ impl AppWindow {
                     fill_ids(&mut n, &mut self.model);
                     let text = layout_sync::text_of(&n);
                     if !write_atomic(&layout_path(&self.layout_name), &text) {
-                        return self.fail(format!("cannot write layouts/{}.json", self.layout_name));
+                        return self.fail(format!("layouts/{}.json에 쓸 수 없습니다", self.layout_name));
                     }
                     if text != self.written_layout {
                         self.failed_link_enrollments.clear();
@@ -4084,7 +4084,7 @@ impl AppWindow {
                     return self.fail(format!("{id:?} needs the mod {mod_name}"));
                 }
                 if self.option_binds(id, "hidden") {
-                    return self.fail(format!("{id:?} visibility is set by a layout option in Settings → Look"));
+                    return self.fail(format!("{id:?}의 표시 여부는 설정 → 모양의 레이아웃 옵션으로 정해집니다"));
                 }
                 let Some(n) = self.chrome_mut().find_mut(id) else { return self.fail(format!("no node {id:?} in the shown layout")) };
                 n.hidden = match name {
@@ -4096,7 +4096,7 @@ impl AppWindow {
             "layout.resize" => {
                 let id = Self::arg(a, "id").unwrap_or_default();
                 if self.option_binds(id, "size") {
-                    return self.fail(format!("{id:?} size is set by a layout option in Settings → Look"));
+                    return self.fail(format!("{id:?}의 크기는 설정 → 모양의 레이아웃 옵션으로 정해집니다"));
                 }
                 let Some(n) = self.find_node_mut(id) else { return self.fail(format!("no node {id:?}")) };
                 if let Some(px) = a.get("px").and_then(Value::as_f64) {
@@ -4113,11 +4113,11 @@ impl AppWindow {
                 // Theirs is kept under a name nothing else has (never over an older one).
                 if layout_path(&name).exists() {
                     if let Err(e) = std::fs::rename(layout_path(&name), aside(&layout_path(&name), "old")) {
-                        return self.fail(format!("cannot set layouts/{name}.json aside: {e}"));
+                        return self.fail(format!("layouts/{name}.json을 옆으로 치우지 못했습니다: {e}"));
                     }
                 }
                 if !write_atomic(&layout_path(&name), text) {
-                    return self.fail(format!("cannot write layouts/{name}.json"));
+                    return self.fail(format!("layouts/{name}.json에 쓸 수 없습니다"));
                 }
                 let _ = std::fs::remove_file(state_path(&name));
                 if name == self.layout_name {
@@ -4208,7 +4208,7 @@ impl AppWindow {
                     return self.fail("updates are disabled by HERDR_APP_NO_UPDATE");
                 }
                 if crate::update::core().ready.is_none() && crate::update::core().error.is_none() {
-                    return self.fail("herdr-core is up to date");
+                    return self.fail("herdr-core는 최신 상태입니다");
                 }
                 crate::update::update_core();
             }
@@ -4255,16 +4255,16 @@ impl AppWindow {
                     }
                     match crate::update::apply(crate::update::Apply::Explicit) {
                         Ok(true) => {}
-                        Ok(false) => return self.fail("no update is ready yet"),
+                        Ok(false) => return self.fail("아직 준비된 업데이트가 없습니다"),
                         Err(error) => {
-                            let reason = format!("Couldn't replace Herdr's files: {error}.");
-                            return self.fail(if cfg!(windows) { format!("Close Herdr's terminals (or restart Windows) and try again. {reason}") } else { reason });
+                            let reason = format!("Herdr의 파일을 교체하지 못했습니다: {error}.");
+                            return self.fail(if cfg!(windows) { format!("Herdr의 터미널을 닫거나 Windows를 다시 시작한 뒤 다시 시도하세요. {reason}") } else { reason });
                         }
                     }
                     self.drain_documents(window, cx);
                 }
                 if !crate::update::relaunch() && !updating {
-                    return self.fail("cannot restart Herdr; close and reopen it to switch");
+                    return self.fail("Herdr를 재시작할 수 없습니다. 전환하려면 앱을 닫았다가 다시 여세요");
                 }
                 cx.quit();
             }
@@ -5343,7 +5343,7 @@ impl AppWindow {
                     .items_center()
                     .justify_center()
                     .text_color(c("dim"))
-                    .child("no agents yet. start claude, codex or pi in a terminal")
+                    .child("아직 에이전트가 없습니다. 터미널에서 claude, codex, pi를 시작하세요")
                     .into_any_element(),
             },
             Content::Context { pane, .. } => {
@@ -5361,8 +5361,8 @@ impl AppWindow {
                     None => {
                         let hint = crate::keys::listing().into_iter().find(|(section, _, action)| section == "global" && action == "space.new")
                             .map_or_else(
-                                || "A space keeps a folder, its terminals, and its agents together.".into(),
-                                |(_, key, _)| format!("Press {} to create a space.", crate::keys::shortcut_label(&key)),
+                                || "공간은 폴더, 터미널, 에이전트를 함께 묶습니다.".into(),
+                                |(_, key, _)| format!("공간을 만들려면 {} 키를 누르세요.", crate::keys::shortcut_label(&key)),
                             );
                         let surface = c("surface");
                         let opacity = settings::get().terminal_opacity;
@@ -5373,7 +5373,7 @@ impl AppWindow {
                                 .p(settings::z(12.0)).text_center().whitespace_normal()
                                 .when(opacity < 1.0, |d| d.bg(surface).rounded(radius))
                                 .child(div().text_size(settings::z(16.0)).font_weight(FontWeight::SEMIBOLD)
-                                    .text_color(c("foreground")).child("No space open"))
+                                    .text_color(c("foreground")).child("열린 공간 없음"))
                                 .child(div().w_full().text_size(settings::z(13.0)).text_color(c("muted")).child(hint)))
                             .into_any_element()
                     }
@@ -5432,7 +5432,7 @@ impl AppWindow {
                 .text_xs()
                 .text_color(c("blocked"))
                 .overflow_y_scroll()
-                .child(format!("{} did not load:\n\n{}\n\nFix the files; Herdr retries on save.", inst.name, error.as_deref().unwrap_or("?")))
+                .child(format!("{} 모드를 불러오지 못했습니다:\n\n{}\n\n파일을 고치세요. 저장하면 Herdr가 다시 시도합니다.", inst.name, error.as_deref().unwrap_or("?")))
                 .into_any_element(),
             None => div().into_any_element(),
         }
@@ -5716,7 +5716,7 @@ impl AppWindow {
                 .occlude().flex().items_center().gap(settings::z(8.0))
                 .child(div().id("core-update-error").flex_1().min_w_0().cursor_pointer()
                     .on_click(cx.listener(|this, _, w, cx| this.run("app.settings", json!({ "section": "updates" }), w, cx)))
-                    .child(format!("herdr-core update failed: {error} · Open Updates")))
+                    .child(format!("herdr-core 업데이트 실패: {error} · 업데이트 열기")))
                 .child(div().id("core-update-error-dismiss").size(settings::z(24.0)).flex_none()
                     .flex().items_center().justify_center().rounded_full().cursor_pointer()
                     .text_color(c("dim")).hover(|s| s.bg(c("raised")).text_color(c("foreground"))).child("×")
@@ -5834,11 +5834,11 @@ impl AppWindow {
         let ready = crate::update::ready();
         let available = crate::update::available_for_notification();
         match (ready, available, core) {
-            (Some(a), _, Some(c)) => Some(format!("Herdr {a} is ready · herdr-core {c} is available")),
-            (Some(a), _, None) => Some(format!("Herdr {a} is ready")),
-            (None, Some(a), Some(c)) => Some(format!("Herdr {a} and herdr-core {c} are available")),
-            (None, Some(a), None) => Some(format!("Herdr {a} is available")),
-            (None, None, Some(c)) => Some(format!("herdr-core {c} is available")),
+            (Some(a), _, Some(c)) => Some(format!("Herdr {a} 준비 완료 · herdr-core {c} 업데이트 가능")),
+            (Some(a), _, None) => Some(format!("Herdr {a} 준비 완료")),
+            (None, Some(a), Some(c)) => Some(format!("Herdr {a} 및 herdr-core {c} 업데이트 가능")),
+            (None, Some(a), None) => Some(format!("Herdr {a} 업데이트 가능")),
+            (None, None, Some(c)) => Some(format!("herdr-core {c} 업데이트 가능")),
             (None, None, None) => None,
         }
     }
@@ -5847,7 +5847,7 @@ impl AppWindow {
         let app_version = crate::update::ready();
         let app_ready = app_version.is_some();
         let success = self.update_ready.is_none() && self.update_success;
-        let label = self.update_ready.clone().or_else(|| success.then(|| format!("Updated to {}", env!("CARGO_PKG_VERSION"))))?;
+        let label = self.update_ready.clone().or_else(|| success.then(|| format!("업데이트 완료: {}", env!("CARGO_PKG_VERSION"))))?;
         let dismissal = app_version.map(|v| format!("app:{v}")).unwrap_or_else(|| label.clone());
         if self.update_dismissed.as_ref() == Some(&dismissal) { return None; }
         let pill = div()
@@ -5879,11 +5879,11 @@ impl AppWindow {
                     .text_color(c("accent_foreground"))
                     .font_weight(FontWeight::SEMIBOLD)
                     .hover(|s| s.opacity(0.9))
-                    .child("Restart")
+                    .child("재시작")
                     .on_click(cx.listener(|this, _, w, cx| this.run("app.update", json!({}), w, cx))),
             ))
             .child(div().id("update-notes").px(settings::z(6.0)).cursor_pointer().text_color(c("accent"))
-                .child(if app_ready || success { "What changed" } else { "Open Updates" })
+                .child(if app_ready || success { "변경 사항" } else { "업데이트 열기" })
                 .on_click(cx.listener(move |this, _, w, cx| {
                     if success { this.update_success = false; }
                     this.run("app.settings", json!({ "section": "updates" }), w, cx);
@@ -6092,7 +6092,7 @@ fn reconnect_wait(distro: Option<&str>, failures: u32) -> (Duration, Option<Stri
     match distro {
         Some(distro) => (
             Duration::from_secs(u64::from(failures.saturating_add(1).min(5))),
-            (failures >= 3).then(|| format!("Waiting for WSL ({distro})…")),
+            (failures >= 3).then(|| format!("WSL({distro}) 대기 중…")),
         ),
         None => (Duration::from_secs(1), None),
     }
@@ -6465,7 +6465,7 @@ impl Render for AppWindow {
                         }
                         this.run_key(&name, args, w, cx);
                     }
-                    Err(error) => this.command_error("Key binding", &error, w, cx),
+                    Err(error) => this.command_error("키 바인딩", &error, w, cx),
                 }
             }))
             // Ctrl (Cmd) alone shows links in the pane under the pointer, focused or not.
@@ -6571,7 +6571,7 @@ mod tests {
         use std::time::Duration;
         assert_eq!(super::reconnect_wait(Some("Ubuntu"), 0), (Duration::from_secs(1), None));
         assert_eq!(super::reconnect_wait(Some("Ubuntu"), 2), (Duration::from_secs(3), None));
-        assert_eq!(super::reconnect_wait(Some("Ubuntu"), 3), (Duration::from_secs(4), Some("Waiting for WSL (Ubuntu)…".into())));
+        assert_eq!(super::reconnect_wait(Some("Ubuntu"), 3), (Duration::from_secs(4), Some("WSL(Ubuntu) 대기 중…".into())));
         assert_eq!(super::reconnect_wait(Some("Ubuntu"), u32::MAX).0, Duration::from_secs(5));
         assert_eq!(super::reconnect_wait(None, 100), (Duration::from_secs(1), None));
     }
@@ -7074,8 +7074,8 @@ mod tests {
     #[test]
     fn early_launch_failures_show_exit_code_and_last_output_lines() {
         let mut record = serde_json::json!({"reason":"exited", "exit_code":127, "created_ms":1000, "finished_ms":3000});
-        assert_eq!(super::launch_failure(&record, "old\none\ntwo\nthree\nfour\nfive\n\n").as_deref(), Some("Exit code 127\none\ntwo\nthree\nfour\nfive"));
-        assert_eq!(super::launch_failure(&record, "").as_deref(), Some("Exit code 127"));
+        assert_eq!(super::launch_failure(&record, "old\none\ntwo\nthree\nfour\nfive\n\n").as_deref(), Some("종료 코드 127\none\ntwo\nthree\nfour\nfive"));
+        assert_eq!(super::launch_failure(&record, "").as_deref(), Some("종료 코드 127"));
         record["exit_code"] = 0.into();
         assert!(super::launch_failure(&record, "").is_none());
         record["exit_code"] = 1.into();
@@ -7213,7 +7213,7 @@ mod tests {
         let (view, cx) = open_heavy(cx, 0);
         cx.update(|window, cx| view.update(cx, |this, cx| {
             let reply = this.run_as("app.restart", serde_json::json!({}), false, window, cx);
-            assert!(reply["error"].as_str().unwrap().contains("cannot restart"));
+            assert!(reply["error"].as_str().unwrap().contains("재시작할 수 없습니다"));
             assert!(!this.draining);
             assert!(!super::QUITTING.load(std::sync::atomic::Ordering::SeqCst));
         }));
@@ -7440,7 +7440,7 @@ export default class Probe extends View {
         view.update_in(cx, |this, window, cx| {
             for name in ["layout.show", "layout.hide", "layout.toggle", "layout.resize"] {
                 this.dispatch(name, &json!({"id":"meter","px":150}), false, window, cx);
-                assert!(this.reply.take().unwrap()["error"].as_str().unwrap().contains("layout option"));
+                assert!(this.reply.take().unwrap()["error"].as_str().unwrap().contains("레이아웃 옵션"));
             }
             assert!(this.resizable_divider(this.shown_chrome(), 0).is_none());
         });

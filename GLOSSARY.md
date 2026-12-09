@@ -36,6 +36,10 @@ meaning, stop and fix the glossary first.
 | terminal | 터미널 | The PTY-backed process view. | 콘솔, 셸. |
 | shell | 셸 | The program running inside a terminal. | 터미널. |
 | agent | 에이전트 | A coding-agent process such as Claude Code or Codex. | AI, 어시스턴트. |
+| helper | 도우미 | A sub-agent started by another agent. UI word. | 하위 에이전트, 헬퍼. |
+| sub-agent | 하위 에이전트 | The same concept in technical/docs prose. | 도우미 (UI only). |
+| worker | 하위 에이전트 | The same concept in the agent skill; do not use a third word. | 작업자. |
+| person | 사용자 | The human using Herdr. | 사람 (in docs, okay). |
 | layout | 레이아웃 | The JSON arrangement of the window. | 테마. |
 | mod | 모드 | A JavaScript UI extension loaded by the app. | 플러그인, 확장; this is not "mode". |
 | frame | 프레임 | An app-owned screen: welcome, settings, palette, feedback, what's new. | 창. |
@@ -52,6 +56,12 @@ meaning, stop and fix the glossary first.
 | directory | 디렉터리 | A filesystem directory in technical prose. | 폴더 (when the UI says folder). |
 | file | 파일 | A filesystem file. | 문서. |
 | path | 경로 | A filesystem path. | 주소. |
+| app home | 앱 홈 | The app's config folder (`~/.config/herdr-app`). | 설정 폴더. |
+| core document | 코어 문서 | The layout/session document kept by herdr-core. | 서버 문서. |
+| mark unread | 확인하지 않음으로 표시 | Lower `herdr.seen` so a finished agent looks unread. | 읽지 않음 (use the glossary `seen`). |
+| installer | 설치 스크립트 / 설치 관리자 | Shell/PowerShell script vs the app's installer/updater. | 인스톨러. |
+| release manifest | 릴리스 매니페스트 | The JSON describing a downloadable release. | 배포 목록. |
+| notarization | 공증 | Apple's notarization step. | 노터리제이션. |
 | core | 코어 | Short for herdr-core in prose. | 서버 (a core is not only a server). |
 | client | 클라이언트 | A window or app connected to a core. | 사용자. |
 | server | 서버 | A process serving clients. | 코어 (unless it really is herdr-core). |
@@ -70,8 +80,23 @@ meaning, stop and fix the glossary first.
 | restart | 재시작 | Restarting the app or core; terminals keep running. | 다시 열기. |
 | split | 분할 | Splitting a pane right or down. | 나누기. |
 | focus | 포커스 | Keyboard focus on a pane or control. | 선택. |
+| rename | 이름 변경 | Renaming a space, tab, pane, or machine. | 이름 바꾸기. |
+| right-click | 오른쪽 클릭 | The macOS/Windows secondary click. | 우클릭 (in prose, okay). |
+| send back | 되돌리기 | Returning a parked terminal to its parent. | 보내기. |
 | resize | 크기 조절 | Dragging a pane border or resizing a window. | 크기 변경. |
 | move | 이동 | Moving a space, tab, or window. | 옮기기. |
+| swap | 교환 | Swapping a pane with its neighbor. | 바꾸기. |
+| duplicate | 복제 | Cloning a layout or mod. | 복사 (clipboard). |
+| reset | 초기화 | Returning a layout, zoom, or screen to its default. | 리셋. |
+| select | 선택 | Selecting a terminal, agent, or item. | 지정. |
+| selection | 선택 영역 | The selected cells or text. | 셀렉션. |
+| scroll | 스크롤 | Scrolling a terminal's history view. | 스크롤링. |
+| find | 찾기 | The Find bar/menu or a terminal search. | 검색 (generic search). |
+| find bar | 찾기 바 | The terminal search bar. | 검색 바. |
+| preset | 프리셋 | A built-in theme or layout preset. | 사전 설정. |
+| label | 레이블 | A terminal label (`herdr.*`) or a display label. | 라벨. |
+| generation | 세대 | A core/protocol release generation. | 세대수. |
+| search | 검색 | A generic search action or feature. | 찾기 (Find). |
 | detach | 분리 | Closing the client while terminals keep running. | 연결 끊기 (that is the network event). |
 | attach / connect | 연결 | Connecting a client to a core or machine. | 붙이기. |
 | reconnect | 다시 연결 | Re-establishing a dropped connection. | 재접속. |
@@ -85,6 +110,7 @@ meaning, stop and fix the glossary first.
 | seen | 확인함 | The last turn a person looked at. | 읽음. |
 | attention | 알림 | The sound/notification when an agent needs you or finishes. | 주의. |
 | error | 오류 | A failure shown to the person. | 에러 (UI); logs keep `error`. |
+| login needed | 로그인 필요 | A machine needs an SSH/login step. | 로그인 요구. |
 | warning | 경고 | A non-fatal caution. | 주의. |
 
 ## UI and docs chrome
@@ -93,7 +119,14 @@ meaning, stop and fix the glossary first.
 |---|---|---|---|
 | settings | 설정 | The Settings screen or `settings.json`. | 환경 설정. |
 | Look (settings section) | 모양 | The appearance, font, and theme section. | 화면 (too broad). |
+| Services | 서비스 | The macOS Services submenu. | 서비스 메뉴. |
+| Hide Others | 기타 가리기 | The macOS menu item. | 다른 앱 가리기. |
+| Show All | 모두 보기 | The macOS menu item. | 전부 보기. |
+| Keys | 키 | Palette entry for keyboard shortcuts; menu uses `키보드 단축키`. | 키 설정 (too broad). |
 | option | 옵션 | A layout or UI choice. | 설정값. |
+| gap / pane gaps | 간격 / 페인 간격 | Space between split panes. | 여백. |
+| space marks | 공간 표시 | How spaces are marked: color or letter. | 공간 마크. |
+| show / folded | 표시 / 접힘 | Whether helpers are expanded or folded. | 보이기 / 접기. |
 | keybinding | 키 바인딩 | The binding between a key and a command. | 단축키 (use for the key itself). |
 | shortcut | 단축키 | A key combination the person presses. | 키 바인딩. |
 | prefix key | 프리픽스 키 | The tmux-style leader key. | 접두 키. |
@@ -118,9 +151,16 @@ meaning, stop and fix the glossary first.
 | appearance | 화면 모드 | Light, Dark, or System. | 모양 (reserved for the Look section). |
 | theme | 테마 | A color preset. | 레이아웃. |
 | font | 글꼴 | A typeface. | 폰트 (in code only). |
+| font weight | 글꼴 두께 | The terminal font's weight. | 폰트 굵기. |
+| line height | 줄 높이 | Terminal line height. | 행 높이. |
+| cell width | 셀 너비 | Terminal cell width. | 문자 폭. |
+| interface font | 인터페이스 글꼴 | The UI font, distinct from the terminal font. | UI 폰트. |
+| in use | 사용 중 | The selected font or setting. | 사용됨. |
+| ready / available | 준비 완료 / 업데이트 가능 | Update states. | 준비됨. |
+| draft | 초안 | An agent-drafted message. | 드래프트. |
 | zoom (pane) | 최대화 | `pane.zoom` fills the tab with one pane. | 확대, 줌. |
 | zoom (app) | 화면 확대/축소 | `app.zoom_in/out` scales the whole UI. | 페인 최대화. |
-| actual size | 실제 크기 | Reset the app zoom to 100%. | 원래 크기. |
+| actual size | 실제 크기 | Reset the app zoom to 100%. | 원래 크기; palette may say `확대/축소 초기화` for the same command. |
 | close window | 창 닫기 | Closes the window; terminals keep running. | 앱 종료. |
 | minimize | 최소화 | Minimizes the window or the win98 tab. | 치우기 (except the theme's mapping). |
 | maximize | 최대화 | Maximizes the window; do not confuse with pane.zoom. | 확대. |

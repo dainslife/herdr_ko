@@ -4,13 +4,13 @@
   "options": {
     "pane_gaps": {
       "kind": "choice",
-      "label": "Pane gaps",
-      "description": "Space between split panes.",
+      "label": "페인 간격",
+      "description": "분할된 페인 사이의 간격입니다.",
       "default": "off",
       "choices": [
         {
           "value": "off",
-          "label": "Off"
+          "label": "끄기"
         },
         {
           "value": "4",
@@ -156,49 +156,49 @@
     },
     "sidebar_button": {
       "kind": "choice",
-      "label": "Sidebar button",
-      "description": "What clicking the sidebar button does.",
+      "label": "사이드바 버튼",
+      "description": "사이드바 버튼을 클릭했을 때의 동작입니다.",
       "default": "rail",
       "choices": [
         {
           "value": "rail",
-          "label": "Fold to rail"
+          "label": "레일로 접기"
         },
         {
           "value": "hide",
-          "label": "Hide"
+          "label": "숨기기"
         }
       ]
     },
     "space_marks": {
       "kind": "choice",
-      "label": "Space marks",
-      "description": "How spaces are marked in the sidebar.",
+      "label": "공간 표시",
+      "description": "사이드바에서 공간을 표시하는 방식입니다.",
       "default": "color",
       "choices": [
         {
           "value": "color",
-          "label": "Color"
+          "label": "색"
         },
         {
           "value": "letter",
-          "label": "Letter"
+          "label": "글자"
         }
       ]
     },
     "helpers": {
       "kind": "choice",
-      "label": "Helpers",
-      "description": "How an agent's helpers start in the agents list. Your own folds are kept.",
+      "label": "도우미",
+      "description": "에이전트 목록에서 에이전트의 도우미가 시작되는 방식입니다. 직접 접은 상태는 유지됩니다.",
       "default": "show",
       "choices": [
         {
           "value": "show",
-          "label": "Show"
+          "label": "표시"
         },
         {
           "value": "folded",
-          "label": "Folded"
+          "label": "접힘"
         }
       ]
     }

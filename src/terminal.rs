@@ -922,9 +922,9 @@ impl TerminalView {
         static SENDS: AtomicU64 = AtomicU64::new(0);
         let send = SENDS.fetch_add(1, Ordering::Relaxed);
         let label = match (copies, paths.len()) {
-            (true, _) => "Sending image…",
-            (false, 1) => "Sending file…",
-            _ => "Sending files…",
+            (true, _) => "이미지 보내는 중…",
+            (false, 1) => "파일 보내는 중…",
+            _ => "파일 보내는 중…",
         };
         let done = Rc::new(Cell::new(false));
         let shown = done.clone();
@@ -944,7 +944,7 @@ impl TerminalView {
                 .spawn(async move {
                     let (mut there, mut refused) = (Vec::new(), Vec::new());
                     for p in &paths {
-                        let name = || if copies { "the pasted image".to_owned() } else { p.file_name().unwrap_or(p.as_os_str()).to_string_lossy().into_owned() };
+                        let name = || if copies { "붙여넣은 이미지".to_owned() } else { p.file_name().unwrap_or(p.as_os_str()).to_string_lossy().into_owned() };
                         if let Some(why) = drag_paths::upload_refusal(p) {
                             refused.push((name(), why.to_owned()));
                             continue;
@@ -1110,7 +1110,7 @@ impl TerminalView {
         let input = if let Some(input) = self.search_input.clone() {
             input
         } else {
-            let input = cx.new(|cx| InputState::new(window, cx).placeholder("Find in terminal"));
+            let input = cx.new(|cx| InputState::new(window, cx).placeholder("터미널에서 찾기"));
             cx.subscribe(&input, |this, input, event: &InputEvent, cx| match event {
                 InputEvent::Change => {
                     this.search_query = input.read(cx).value().to_string();
@@ -1801,11 +1801,11 @@ fn put_answer(stdout: &[u8], stderr: &[u8]) -> Result<String, String> {
 fn refusal_notice(refused: &[(String, String)]) -> Option<(String, String)> {
     match refused {
         [] => None,
-        [(name, why)] => Some((format!("Couldn't send {name}"), why.clone())),
+        [(name, why)] => Some((format!("보내기 실패: {name}"), why.clone())),
         many => {
             let mut why: Vec<&str> = many.iter().map(|(_, w)| w.as_str()).collect();
             why.dedup();
-            Some((format!("Couldn't send {} files", many.len()), why.join("; ")))
+            Some((format!("보내기 실패: 파일 {}개", many.len()), why.join("; ")))
         }
     }
 }
@@ -3301,19 +3301,19 @@ impl Render for TerminalView {
         let fit_view = cx.entity().downgrade();
         let selection_view = fit_view.clone();
         let (input_focus, input_view) = (self.focus.clone(), cx.entity());
-        let ended = self.ended.clone().or_else(|| self.lost.then(|| "reconnecting to core…".to_owned()));
+        let ended = self.ended.clone().or_else(|| self.lost.then(|| "코어에 다시 연결 중…".to_owned()));
         let search_input = self.search_open.then(|| self.search_input.clone()).flatten();
         let search_progress = self.grid.borrow().vt.search_progress();
         let search_label = if self.search_query.is_empty() {
             String::new()
         } else if !search_progress.complete {
-            if search_progress.total == 0 { "Searching…".to_owned() } else { format!("{}+", search_progress.total) }
+            if search_progress.total == 0 { "찾는 중…".to_owned() } else { format!("{}+", search_progress.total) }
         } else if search_progress.total == 0 {
-            "No matches".to_owned()
+            "결과 없음".to_owned()
         } else if let Some(selected) = search_progress.selected {
             format!("{} / {}", selected + 1, search_progress.total)
         } else {
-            format!("{} matches", search_progress.total)
+            format!("결과 {}개", search_progress.total)
         };
         let address = self.address.clone();
 
@@ -3546,7 +3546,7 @@ impl Render for TerminalView {
                                 .text_color(color("foreground"))
                                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                                 .child(div().flex_none().size(px(6.0)).rounded_full().bg(color("accent")))
-                                .child(div().min_w_0().truncate().child("Another client is controlling this pane"))
+                                .child(div().min_w_0().truncate().child("다른 클라이언트가 이 페인을 제어하고 있습니다"))
                                 .child(
                                     div()
                                         .id("fit-terminal")
@@ -3560,7 +3560,7 @@ impl Render for TerminalView {
                                             this.focus.focus(window, cx);
                                             this.grid.borrow().request_fit();
                                         }))
-                                        .child("Click to fit"),
+                                        .child("클릭하여 맞추기"),
                                 ),
                         ),
                 )
@@ -4273,7 +4273,7 @@ mod tests {
 
         let menu_action = |title: &str| {
             crate::macos::menus(&[], None).into_iter()
-                .find(|menu| menu.name == "Edit").unwrap().items.into_iter()
+                .find(|menu| menu.name == "편집").unwrap().items.into_iter()
                 .find_map(|item| match item {
                     MenuItem::Action { name, action, .. } if name == title => Some(action.as_any().downcast_ref::<ShellAction>().unwrap().clone()),
                     _ => None,
@@ -4305,11 +4305,11 @@ mod tests {
         }));
         cx.run_until_parked();
 
-        cx.dispatch_action(menu_action("Copy"));
+        cx.dispatch_action(menu_action("복사"));
         cx.run_until_parked();
         cx.update(|_, app| assert_eq!(app.read_from_clipboard().unwrap().text().as_deref(), Some("field selection")));
         cx.update(|_, app| app.write_to_clipboard(ClipboardItem::new_string("pasted\ntext".into())));
-        cx.dispatch_action(menu_action("Paste"));
+        cx.dispatch_action(menu_action("붙여넣기"));
         cx.run_until_parked();
         root.read_with(cx, |root, app| {
             assert_eq!(root.input.read(app).value().as_str(), "pastedtext");
@@ -4324,7 +4324,7 @@ mod tests {
             }));
             cx.run_until_parked();
             if from_menu {
-                cx.dispatch_action(menu_action("Paste"));
+                cx.dispatch_action(menu_action("붙여넣기"));
             } else {
                 cx.simulate_keystrokes("cmd-v");
             }
@@ -4334,7 +4334,7 @@ mod tests {
                 assert_eq!(root.input.read(app).value().as_str(), "pastedtext");
             });
             if from_menu {
-                cx.dispatch_action(menu_action("Copy"));
+                cx.dispatch_action(menu_action("복사"));
             } else {
                 cx.simulate_keystrokes("cmd-c");
             }
@@ -4346,10 +4346,10 @@ mod tests {
             terminal.focus_handle().focus(window, cx);
         }));
         cx.run_until_parked();
-        cx.dispatch_action(menu_action("Copy"));
+        cx.dispatch_action(menu_action("복사"));
         cx.run_until_parked();
         cx.update(|_, app| assert_eq!(app.read_from_clipboard().unwrap().text().as_deref(), Some("terminal selection")));
-        cx.dispatch_action(menu_action("Paste"));
+        cx.dispatch_action(menu_action("붙여넣기"));
         cx.run_until_parked();
         root.read_with(cx, |root, app| {
             assert!(root.terminal.read(app).typed_at.get().is_some(), "focused terminal did not receive paste");
@@ -4362,7 +4362,7 @@ mod tests {
         }));
         cx.run_until_parked();
         cx.update(|_, app| app.write_to_clipboard(ClipboardItem::new_string("find needle".into())));
-        cx.dispatch_action(menu_action("Paste"));
+        cx.dispatch_action(menu_action("붙여넣기"));
         cx.run_until_parked();
         root.read_with(cx, |root, app| {
             let terminal = root.terminal.read(app);
@@ -4372,7 +4372,7 @@ mod tests {
         cx.update(|window, app| root.read_with(app, |root, _| root.terminal.clone()).update(app, |terminal, cx| {
             terminal.search_input.as_ref().unwrap().update(cx, |input, cx| input.select_all(window, cx));
         }));
-        cx.dispatch_action(menu_action("Copy"));
+        cx.dispatch_action(menu_action("복사"));
         cx.run_until_parked();
         cx.update(|_, app| assert_eq!(app.read_from_clipboard().unwrap().text().as_deref(), Some("find needle")));
     }
@@ -5878,9 +5878,9 @@ mod tests {
         assert_eq!(why, "too big to send to studio (16 MB at most)");
         assert_eq!(put_answer(b"", b"no such machine\n"), Err("no such machine".to_owned()));
         assert_eq!(refusal_notice(&[]), None);
-        assert_eq!(refusal_notice(&[("clip.mp4".into(), why.clone())]), Some(("Couldn't send clip.mp4".into(), why.clone())));
+        assert_eq!(refusal_notice(&[("clip.mp4".into(), why.clone())]), Some(("보내기 실패: clip.mp4".into(), why.clone())));
         let two = refusal_notice(&[("a.mp4".into(), why.clone()), ("b.mov".into(), why.clone())]).unwrap();
-        assert_eq!(two.0, "Couldn't send 2 files");
+        assert_eq!(two.0, "보내기 실패: 파일 2개");
         assert_eq!(two.1, why);
     }
 

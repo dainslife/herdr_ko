@@ -1,30 +1,28 @@
-# Layouts and mods
+# 레이아웃과 모드
 
-You can change the whole window, not just its colors. Layouts arrange it; mods draw the panels inside it.
+색상뿐 아니라 창 전체를 바꿀 수 있습니다. 레이아웃은 창을 배치하고, 모드는 창 안의 패널을 그립니다.
 
-Read the [layout and mod guide](../defaults/AGENTS.md). This is the same guide Herdr writes into your app home on every start, so people and agents work from one source of truth.
-It covers layouts, settings, keys, overlays, mod code and the app API.
+[레이아웃 및 모드 가이드](../defaults/AGENTS.md)를 읽어 보세요. Herdr가 시작할 때마다 앱 홈에 기록하는 것과 같은 가이드이므로, 사용자와 에이전트가 하나의 원본을 따릅니다.
+레이아웃, 설정, 키, 오버레이, 모드 코드, 앱 API를 다룹니다.
 
-For live folder updates, `watchFolder(path)` returns an awaitable promise with
-`cancel()`. Keep the promise and cancel it when the folder is no longer shown;
-it resolves with `[]` and releases that call without stopping other mods' watches.
+폴더를 실시간으로 업데이트하려면 `watchFolder(path)`가 `cancel()`이 있는 await 가능한 프로미스를 반환합니다. 프로미스를 보관해 두고 폴더가 더 이상 표시되지 않을 때 취소하세요. 프로미스는 `[]`로 이행되며, 다른 모드의 감시를 중지하지 않고 해당 호출만 해제합니다.
 
-The generated `herdr.d.ts` and `gpui-kit.d.ts` beside your installed guide describe the full API for your version.
+설치된 가이드 옆에 생성되는 `herdr.d.ts`와 `gpui-kit.d.ts`에는 사용 중인 버전의 전체 API가 설명되어 있습니다.
 
-Start with Settings for fonts, colors and sounds.
-For deeper changes, duplicate a shipped layout or mod from the command palette, then edit the copy.
-Shipped files update on start; personal copies do not.
-A mod can add its own entries to the command palette with a `palette` list in its `mod.json`.
-Save to reload. Check for errors, even when the old screen still looks fine.
+글꼴, 색상, 소리는 설정에서 시작하세요.
+더 깊은 변경이 필요하면 명령 팔레트에서 기본 제공 레이아웃이나 모드를 복제한 뒤 복제본을 편집하세요.
+기본 제공 파일은 시작할 때 업데이트되지만 개인 복제본은 그렇지 않습니다.
+모드는 `mod.json`의 `palette` 목록으로 명령 팔레트에 자체 항목을 추가할 수 있습니다.
+저장하면 다시 불러옵니다. 이전 화면이 여전히 정상으로 보여도 오류를 확인하세요.
 
 ```sh
 herdr-app check ~/.config/herdr-app/mods/my-panel
 herdr-app status
 ```
 
-The check loads a mod and renders it once. It does not replace looking at the result in the window.
+검사는 모드를 불러와 한 번 렌더링합니다. 창에서 결과를 직접 확인하는 것을 대신하지는 않습니다.
 
-Mods can run programs, read files and use the network. Only install code you trust.
-See [security and privacy](security.md).
+모드는 프로그램을 실행하고 파일을 읽고 네트워크를 사용할 수 있습니다. 신뢰하는 코드만 설치하세요.
+[보안 및 개인정보](security.md)를 참고하세요.
 
-[Back to Herdr](../README.md)
+[Herdr로 돌아가기](../README.md)

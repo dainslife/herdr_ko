@@ -10,10 +10,10 @@ fn validate_paths(paths: impl IntoIterator<Item = impl AsRef<str>>) -> Result<()
         let path = path.as_ref();
         // Even inside shell quotes, a newline becomes Enter in an unbracketed paste.
         if path.is_empty() || path.chars().any(char::is_control) {
-            return Err("Paths containing control characters cannot be pasted safely");
+            return Err("제어 문자가 들어 있는 경로는 안전하게 붙여넣을 수 없습니다.");
         }
     }
-    if any { Ok(()) } else { Err("No files were dropped") }
+    if any { Ok(()) } else { Err("파일을 놓지 않았습니다.") }
 }
 
 pub(super) fn same_machine(paths: &DraggedPaths, target: &str) -> Result<bool, &'static str> {
@@ -21,7 +21,7 @@ pub(super) fn same_machine(paths: &DraggedPaths, target: &str) -> Result<bool, &
     match paths.on.as_deref() {
         None => Ok(false),
         Some(source) if target.split_once('/').map(|(machine, _)| machine) == Some(source) => Ok(true),
-        Some(_) => Err("Drop these files into a terminal on their own machine. Copying from another machine is not supported yet."),
+        Some(_) => Err("이 파일은 원래 머신의 터미널에 놓아야 합니다. 다른 머신에서 복사하는 기능은 아직 지원하지 않습니다."),
     }
 }
 
@@ -31,7 +31,7 @@ pub(super) fn validate_upload(paths: &[PathBuf]) -> Result<(), &'static str> {
 
 /// Why this one item can't be copied to another machine; the rest of a drop still goes.
 pub(super) fn upload_refusal(path: &std::path::Path) -> Option<&'static str> {
-    path.is_dir().then_some("Copying local folders to another machine is not supported yet. Drop the folder into a terminal on this computer instead.")
+    path.is_dir().then_some("로컬 폴더를 다른 머신으로 복사하는 기능은 아직 지원하지 않습니다. 대신 이 컴퓨터의 터미널에 폴더를 놓으세요.")
 }
 
 /// Paths as the destination shell reads them, with a trailing space, never Enter.
@@ -54,7 +54,7 @@ pub(super) fn quote_paths(paths: impl IntoIterator<Item = String>, target: &str,
 pub(super) fn unavailable(body: &str) {
     crate::mods::request(crate::mods::Request::OpenOverlay {
         id: crate::mods::new_overlay_id(),
-        spec: serde_json::json!({"kind":"toast", "notification":{"title":"File drop unavailable", "body":body, "level":"info"}}),
+        spec: serde_json::json!({"kind":"toast", "notification":{"title":"파일을 놓을 수 없습니다", "body":body, "level":"info"}}),
     });
 }
 
@@ -160,7 +160,7 @@ mod tests {
         assert!(validate_upload(&[file.clone(), root.0.clone()]).is_ok());
         assert_eq!(upload_refusal(&file), None);
         let error = upload_refusal(&root.0).unwrap();
-        assert!(error.contains("Copying local folders"));
+        assert!(error.contains("로컬 폴더를 다른 머신으로"));
         // Reject only the transfer: local and same-machine remote folder paths still paste.
         assert!(quote_paths(vec![root.0.to_string_lossy().into_owned()], "t1", cfg!(windows)).is_ok());
         assert!(quote_paths(vec!["/remote/a folder".into()], "remote/t1", true).is_ok());

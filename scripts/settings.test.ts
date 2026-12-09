@@ -160,8 +160,8 @@ test("unavailable positions keep their row, explain why, and cannot be clicked",
     const tree = view.layoutOptionRows({});
     const strings = [...renderedItems(tree)].filter((item) => typeof item === "string");
     expect(strings).toContain("Zebra");
-    expect(strings).toContain("Requires mod: usage.");
-    expect(strings).toContain("Requires mod: panel.");
+    expect(strings).toContain("필요한 모드: usage.");
+    expect(strings).toContain("필요한 모드: panel.");
     expect(control(tree, "st-opt-zebra-0")).toBeDefined();
     expect(control(tree, "st-opt-zebra-0")?.click).toBeUndefined();
     expect(control(tree, "st-opt-zebra-1")?.click).toBeFunction();
@@ -237,7 +237,7 @@ test("the Layout card follows a pick and brings its options with it", () => {
     const second = view.layoutPicker({}, cx);
     const active = activeLayout(second, "other-0");
     expect(Array.from(renderedItems(active))).toContain("Other 0");
-    expect(Array.from(renderedItems(active))).toContain("This layout has no options.");
+    expect(Array.from(renderedItems(active))).toContain("이 레이아웃에는 옵션이 없습니다.");
     expect(control(second, "st-opt-zebra")).toBeUndefined();
     expect(control(active, "st-l-example")).toBeUndefined();
     expect(Array.from(renderedItems(second))).toContain("11");
@@ -298,7 +298,7 @@ test("an option click leaves malformed settings maps alone", async () => {
     await clickFirstOption(raw);
     expect(disk.raw).toBe(raw);
     expect(disk.writes).toBe(0);
-    expect(disk.toasts[0].body).toContain("must be an object");
+    expect(disk.toasts[0].body).toContain("값은 객체여야 합니다");
   }
 });
 
@@ -306,25 +306,25 @@ test("a broken settings.json is never written over, and says so", async () => {
   for (const raw of ['{"font_size": 15, "theme": "x",}', "null", "[]", "42", "{broken"]) {
     const { toasts } = await change(raw, (q) => { q.wsl = "Ubuntu"; });
     expect(disk.writes).toBe(0);
-    expect(toasts).toEqual([{ title: "settings.json has errors: fix it first", level: "error" }]);
+    expect(toasts).toEqual([{ title: "settings.json에 오류가 있습니다. 먼저 수정하세요.", level: "error" }]);
   }
 });
 
 test("a write that keeps failing is reported, not dropped", async () => {
   const { view, toasts } = await change("{}", (q) => { q.wsl = "Ubuntu"; }, "disk full");
   expect(disk.writes).toBe(3);
-  expect(toasts).toEqual([{ title: "Not saved to settings.json", body: "disk full", level: "error" }]);
+  expect(toasts).toEqual([{ title: "settings.json에 저장하지 못했습니다", body: "disk full", level: "error" }]);
   expect(view.person?.wsl).toBeUndefined();
 });
 
 test("a settings.json that can't be read, or an edit that throws, says why", async () => {
   const unread = await change("{}", (q) => { q.wsl = "Ubuntu"; }, undefined, "permission denied");
   expect(disk.writes).toBe(0);
-  expect(unread.toasts).toEqual([{ title: "Cannot read settings.json", body: "permission denied", level: "error" }]);
+  expect(unread.toasts).toEqual([{ title: "settings.json을 읽을 수 없습니다", body: "permission denied", level: "error" }]);
 
   const thrown = await change("{}", () => { throw new Error("no such section"); });
   expect(disk.writes).toBe(0);
-  expect(thrown.toasts).toEqual([{ title: "Cannot read settings.json", body: "no such section", level: "error" }]);
+  expect(thrown.toasts).toEqual([{ title: "settings.json을 읽을 수 없습니다", body: "no such section", level: "error" }]);
 });
 
 test("Settings surfaces distro list failures and recovers without losing the selected distro", async () => {
@@ -335,7 +335,7 @@ test("Settings surfaces distro list failures and recovers without losing the sel
   try {
     wslList = new Error("wsl.exe unavailable");
     await view.loadMachines();
-    expect(view.wslListError).toContain("Couldn't list WSL distros: Error: wsl.exe unavailable");
+    expect(view.wslListError).toContain("WSL 배포판을 나열하지 못했습니다: Error: wsl.exe unavailable");
     expect(view.person.wsl).toBe("Ubuntu");
     wslList = { code: 1, stdout: "", stderr: "WSL is starting" };
     await view.loadMachines();

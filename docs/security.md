@@ -1,57 +1,57 @@
-# Security and privacy
+# 보안 및 개인정보
 
-## Mods have your access
+## 모드는 사용자와 같은 권한을 갖습니다
 
-A mod is trusted JavaScript running inside Herdr. It can run programs with your environment, fetch URLs and read files.
-The built-in file API limits writes to the app home, but a mod can run a program to write elsewhere. That is not a security boundary.
-Mods can also run programs on connected machines.
+모드는 Herdr 안에서 실행되는 신뢰된 JavaScript입니다. 사용자의 환경에서 프로그램을 실행하고, URL을 가져오고, 파일을 읽을 수 있습니다.
+내장 파일 API는 쓰기를 앱 홈으로 제한하지만, 모드는 프로그램을 실행해 다른 위치에 쓸 수 있습니다. 이는 보안 경계가 아닙니다.
+모드는 연결된 머신에서도 프로그램을 실행할 수 있습니다.
 
-There is no permission prompt for each program or network request. Read a mod before installing it, and treat it like a shell script you would run yourself.
-Layouts can load mods. Check those references too.
+프로그램이나 네트워크 요청마다 권한을 묻는 창은 없습니다. 모드를 설치하기 전에 읽어 보고, 직접 실행할 셸 스크립트처럼 다루세요.
+레이아웃이 모드를 불러올 수 있습니다. 해당 참조도 확인하세요.
 
-## What stays on disk
+## 디스크에 남는 데이터
 
-The default app home is `~/.config/herdr-app`, including on macOS and Windows (under your user home).
-`XDG_CONFIG_HOME` changes the config root. `HERDR_APP_HOME` selects an app home directly and takes precedence.
+기본 앱 홈은 macOS와 Windows에서도 `~/.config/herdr-app`(사용자 홈 아래)입니다.
+`XDG_CONFIG_HOME`은 구성 루트를 바꿉니다. `HERDR_APP_HOME`은 앱 홈을 직접 선택하며 우선합니다.
 
-This folder holds your settings, keys, layouts, mods, generated agent guide and API types.
-It also holds mod data, shared state, window positions, this screen's focus and zoom, update notes and cached media, and telemetry while enabled.
-Mods may store sensitive data here. Herdr does not encrypt this folder.
-The [installed guide's file map](../defaults/AGENTS.md#the-files) explains the files.
+이 폴더에는 설정, 키, 레이아웃, 모드, 생성된 에이전트 가이드, API 타입이 들어 있습니다.
+모드 데이터, 공유 상태, 창 위치, 이 화면의 포커스와 확대/축소, 업데이트 노트, 캐시된 미디어, 그리고 수집이 켜져 있는 동안의 사용 데이터도 여기에 저장됩니다.
+모드가 여기에 민감한 데이터를 저장할 수 있습니다. Herdr는 이 폴더를 암호화하지 않습니다.
+설치된 가이드의 [파일 맵](../defaults/AGENTS.md#the-files)에서 각 파일을 설명합니다.
 
-Spaces, tabs and splits are stored in each machine's core document, not in the app home.
-Terminals and their output belong to [herdr-core](https://github.com/herdrdev/herdr-core).
-Removing the app home does not stop the core or erase its data.
+공간, 탭, 분할은 앱 홈이 아니라 각 머신의 코어 문서에 저장됩니다.
+터미널과 그 출력은 [herdr-core](https://github.com/herdrdev/herdr-core)에 속합니다.
+앱 홈을 제거해도 코어는 중지되지 않고 데이터도 지워지지 않습니다.
 
-The app exposes a local control socket in its home so agents can inspect and drive the window.
-Treat access to that home as access to the window and its commands.
-Remote connections use SSH through the core.
+앱은 에이전트가 창을 검사하고 제어할 수 있도록 앱 홈에 로컬 제어 소켓을 노출합니다.
+그 홈에 접근하는 것을 창과 그 명령에 접근하는 것으로 간주하세요.
+원격 연결은 코어가 SSH로 처리합니다.
 
-## Updates and signing
+## 업데이트와 서명
 
-Installed releases check the Herdr release service, download an update, and check its SHA-256 checksum against the release manifest before unpacking it.
-In Automatic mode, the app switches to the downloaded version on quit. Notify only fetches release metadata hourly and downloads on request. Off checks only on request. In Notify only and Off, a staged update applies when you choose Restart to update. Set `HERDR_APP_NO_UPDATE=1` to disable in-app checks and updates.
-On macOS, Finder and Dock launches don’t inherit shell environment variables. Set `"updates": "off"` in `settings.json` to turn off automatic updates for GUI installs, including Homebrew casks.
-Source builds do not update themselves. Core updates run through the core's updater. The app only starts a core update automatically in Automatic mode, after an app update.
+설치된 릴리스는 Herdr 릴리스 서비스를 확인하고 업데이트를 내려받은 뒤, 압축을 풀기 전에 릴리스 매니페스트와 SHA-256 체크섬을 대조합니다.
+자동 방식에서는 앱이 종료할 때 내려받은 버전으로 전환합니다. 알림만은 매시간 릴리스 메타데이터를 가져오고 요청할 때 내려받습니다. 끄기는 요청할 때만 확인합니다. 알림만과 끄기에서는 준비된 업데이트는 ‘재시작하여 업데이트’를 선택할 때 적용됩니다. 앱 내 확인과 업데이트를 끄려면 `HERDR_APP_NO_UPDATE=1`을 설정하세요.
+macOS에서 Finder나 Dock으로 실행하면 셸 환경 변수를 상속하지 않습니다. GUI 설치(Homebrew 캐스크 포함)의 자동 업데이트를 끄려면 `settings.json`에 `"updates": "off"`를 설정하세요.
+소스 빌드는 스스로 업데이트하지 않습니다. 코어 업데이트는 코어의 업데이터가 처리합니다. 앱은 자동 방식에서 앱 업데이트 후에만 코어 업데이트를 자동으로 시작합니다.
 
-A checksum from the same service detects a damaged download; it is not an independent signature on the manifest.
-The app does not verify a separate cryptographic signature on update manifests.
+같은 서비스에서 받은 체크섬은 손상된 다운로드를 감지할 뿐, 매니페스트에 대한 독립적인 서명이 아닙니다.
+앱은 업데이트 매니페스트에 대한 별도의 암호화 서명을 검증하지 않습니다.
 
-The release pipeline supports Apple Developer ID signing on macOS and Azure artifact signing on Windows when their credentials are configured.
-Without them, packages can be unsigned or ad hoc signed.
-On macOS the installer and updater verify certificate-signed bundles and preserve their signatures.
-Apple notarization is tested separately; it is not required for publishing a release.
-Do not assume every download is notarized or signed.
+릴리스 파이프라인은 자격 증명이 구성되면 macOS의 Apple Developer ID 서명과 Windows의 Azure 아티팩트 서명을 지원합니다.
+자격 증명이 없으면 패키지가 서명되지 않거나 ad hoc 방식으로 서명될 수 있습니다.
+macOS에서 설치 관리자와 업데이터는 인증서로 서명된 번들을 검증하고 서명을 보존합니다.
+Apple 공증은 별도로 테스트하며, 릴리스 게시에 필요하지는 않습니다.
+모든 다운로드가 공증되거나 서명되었다고 가정하지 마세요.
 
-## Telemetry
+## 사용 데이터
 
-Usage telemetry is **on by default**. Release builds send a small daily report to `https://telemetry.herdr.dev/v1/report` with a random install ID.
-Reports include app and core versions, OS and architecture, bucketed usage time and counts, known agent names, built-in layout names, mod counts, app command names, and fixed event counters.
-Custom layout names become `custom`; custom mod names are not sent.
-Terminal text, prompts, file contents, folder paths and free-text names are not included.
+익명 사용 데이터(텔레메트리) 수집은 **기본으로 켜져 있습니다**. 릴리스 빌드는 무작위 설치 ID와 함께 작은 일일 보고서를 `https://telemetry.herdr.dev/v1/report`로 보냅니다.
+보고서에는 앱과 코어 버전, OS와 아키텍처, 구간별 사용 시간과 횟수, 알려진 에이전트 이름, 기본 제공 레이아웃 이름, 모드 수, 앱 명령 이름, 고정 이벤트 카운터가 포함됩니다.
+사용자 지정 레이아웃 이름은 `custom`으로 바뀌고, 사용자 지정 모드 이름은 전송되지 않습니다.
+터미널 텍스트, 프롬프트, 파일 내용, 폴더 경로, 자유 입력 이름은 포함되지 않습니다.
 
-Turn it off in **Settings → Privacy**. That page also lets you inspect the report.
-Or set this field in your existing `settings.json`:
+**설정 → 개인정보**에서 끄세요. 이 페이지에서 보고서를 직접 확인할 수도 있습니다.
+또는 기존 `settings.json`에서 이 필드를 설정하세요:
 
 ```json
 {
@@ -59,11 +59,11 @@ Or set this field in your existing `settings.json`:
 }
 ```
 
-Turning it off deletes the local install ID and unsent reports. It cannot recall reports already sent.
-For one run, set `DO_NOT_TRACK=1` or `HERDR_TELEMETRY=0`. CI environments disable collection too.
-Ordinary source builds collect locally while enabled but do not send, unless pointed at a test endpoint with `HERDR_TELEMETRY_URL`.
+끄면 로컬 설치 ID와 전송하지 않은 보고서가 삭제됩니다. 이미 전송한 보고서는 회수할 수 없습니다.
+한 번만 실행할 때는 `DO_NOT_TRACK=1` 또는 `HERDR_TELEMETRY=0`을 설정하세요. CI 환경에서도 수집을 비활성화합니다.
+일반 소스 빌드는 수집이 켜져 있는 동안 로컬에만 수집하며, `HERDR_TELEMETRY_URL`로 테스트 엔드포인트를 지정하지 않는 한 전송하지 않습니다.
 
-Telemetry being off does not stop update checks, mod network requests or feedback you choose to send.
-Feedback is drafted for you to review and send, not sent silently.
+사용 데이터 수집을 꺼도 업데이트 확인, 모드의 네트워크 요청, 직접 보내기로 한 피드백은 중단되지 않습니다.
+피드백은 사용자가 검토한 뒤 보내도록 초안이 작성되며, 사용자 모르게 전송되지 않습니다.
 
-[Back to Herdr](../README.md)
+[Herdr로 돌아가기](../README.md)

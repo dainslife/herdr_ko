@@ -139,8 +139,8 @@ test("a failed agent check keeps cached launchable agents and shows an error ins
     menu.init({}, { focus_handle: () => ({ focus() {} }), spawn: (run: (cx: unknown) => Promise<void>) => { task = run({ notify() {} }); } });
     await task!;
     const text = textOf(menu.render().node);
-    expect(text).toContain("Could not check installed agents");
-    expect(text).not.toContain("not installed");
+    expect(text).toContain("설치된 에이전트 확인 실패");
+    expect(text).not.toContain("설치 안 됨");
     expect(text).not.toContain("Codex");
     if (agents.length) expect(text).toContain("Claude Code");
     expect(writes).toEqual([]);

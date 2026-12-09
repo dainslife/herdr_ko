@@ -6,13 +6,13 @@ const MAX_SHOTS = 3;
 
 export default class Feedback extends View {
   init(_props, cx) {
-    this.message = TextareaState.new({ value: props()?.message ?? "", placeholder: "What happened? What did you expect?", rows: 4 });
-    this.email = InputState.new({ placeholder: "Email (optional)" });
+    this.message = TextareaState.new({ value: props()?.message ?? "", placeholder: "무슨 일이 있었고, 무엇을 기대했나요?", rows: 4 });
+    this.email = InputState.new({ placeholder: "이메일(선택)" });
     this.message.on("change", (_e, cx) => { this.error = null; cx.notify(); });
     this.email.on("change", (_e, cx) => { this.error = null; cx.notify(); });
     // A paste with no text: a screenshot, if the clipboard holds one.
     this.message.on("paste_other", (_e, cx) => {
-      if (this.shots.length >= MAX_SHOTS) this.error = "Up to 3 screenshots.";
+      if (this.shots.length >= MAX_SHOTS) this.error = "스크린샷은 최대 3장입니다.";
       else this.add([feedbackPasteImage()].filter(Boolean));
       cx.notify();
     });
@@ -32,7 +32,7 @@ export default class Feedback extends View {
     this.error = null;
     for (const r of results) {
       if (r.error) this.error = r.error;
-      else if (this.shots.length >= MAX_SHOTS) this.error = "Up to 3 screenshots.";
+      else if (this.shots.length >= MAX_SHOTS) this.error = "스크린샷은 최대 3장입니다.";
       else this.shots.push(r.path);
     }
   }
@@ -53,7 +53,7 @@ export default class Feedback extends View {
         .on_click((_e, cx) => { this.shots.splice(i, 1); this.error = null; cx.notify(); }).child("×"));
     return h_flex().w_full().gap(8).items_center()
       .children(this.shots.map(thumb))
-      .when(this.shots.length < MAX_SHOTS, (el) => el.child(this.button(t, "feedback-add", "Add screenshot", (_e, cx) => this.pick(cx))));
+      .when(this.shots.length < MAX_SHOTS, (el) => el.child(this.button(t, "feedback-add", "스크린샷 추가", (_e, cx) => this.pick(cx))));
   }
 
   button(t, id, label, action, primary = false, disabled = false) {
@@ -86,29 +86,29 @@ export default class Feedback extends View {
     return v_flex().id("feedback").track_focus(this.handle).w_full().min_h(0).h(650).bg(t.popover)
       .on_drop((e, cx) => {
         if (this.sending || this.sent) return;
-        if (this.shots.length >= MAX_SHOTS) this.error = "Up to 3 screenshots.";
+        if (this.shots.length >= MAX_SHOTS) this.error = "스크린샷은 최대 3장입니다.";
         else this.add(feedbackAttachImages(e.paths.slice(0, MAX_SHOTS - this.shots.length)));
         cx.notify();
       })
       .on_key_down((e, cx) => { if (e.key === "escape") { this.close(); cx.stop_propagation(); } })
       // The title drags the window; everything below keeps its presses (selecting text).
-      .child(div().flex_none().px(24).py(18).cursor_grab().text_size(19).font_semibold().text_color(t.foreground).child("Send feedback"))
-      .when(!preview.available, (el) => el.child(div().flex_none().px(24).pb(12).text_size(13).text_color(t.accent).child("This build was made from source and doesn't send feedback. Use a release build.")))
+      .child(div().flex_none().px(24).py(18).cursor_grab().text_size(19).font_semibold().text_color(t.foreground).child("피드백 보내기"))
+      .when(!preview.available, (el) => el.child(div().flex_none().px(24).pb(12).text_size(13).text_color(t.accent).child("이 빌드는 소스에서 직접 빌드했으므로 피드백을 보내지 않습니다. 릴리스 빌드를 사용하세요.")))
       .child(v_flex().id("feedback-body").on_mouse_down("left", (_e, cx) => cx.stop_propagation()).flex_1().flex_shrink(1).min_h(0).overflow_y_scrollbar().px(24).gap(10)
-        .when(props()?.from === "agent", (el) => el.child(div().p(10).rounded(7).bg(t.raised).text_color(t.accent).text_size(14).child("Drafted by an agent: read it before sending")))
-        .when(this.sent, (el) => el.child(div().py(20).text_size(16).text_color(t.foreground).child("Sent. Thanks for helping us improve Herdr.")))
+        .when(props()?.from === "agent", (el) => el.child(div().p(10).rounded(7).bg(t.raised).text_color(t.accent).text_size(14).child("에이전트가 작성한 초안입니다. 보내기 전에 읽어 보세요")))
+        .when(this.sent, (el) => el.child(div().py(20).text_size(16).text_color(t.foreground).child("보냈습니다. Herdr를 개선하는 데 도움을 주셔서 감사합니다.")))
         .when(!this.sent, (el) => el
-          .child(label("Your message (up to 4000 characters). Paste or drop screenshots, up to 3."))
+          .child(label("메시지(최대 4000자). 스크린샷은 붙여넣거나 끌어다 놓으세요. 최대 3장."))
           .child(field(Textarea.new(this.message)).h(130))
           .child(this.shots_row(t))
-          .child(label("Email: only if you want a reply"))
+          .child(label("이메일: 답장을 원할 때만 입력하세요"))
           .child(field(Input.new(this.email)).h(40))
-          .child(label("What we send: exactly this JSON, plus the screenshots above. No logs or install ID."))
+          .child(label("보내는 내용: 정확히 이 JSON과 위의 스크린샷입니다. 로그나 설치 ID는 보내지 않습니다."))
           .child(v_flex().w_full().p(10).rounded(7).border_1().border_color(t.border).bg(t.background)
             .children(JSON.stringify(body, null, 2).split("\n").map((line) => div().text_size(11).line_height("15px").text_color(t.dim).child(line))))))
       .when(Boolean(this.error), (el) => el.child(div().flex_none().px(24).pt(10).text_size(13).text_color(t.accent).child(this.error)))
       .child(h_flex().flex_none().px(24).py(16).gap(10).justify_end().on_mouse_down("left", (_e, cx) => cx.stop_propagation())
-        .child(this.button(t, "feedback-cancel", this.sent ? "Done" : "Cancel", () => this.close()))
-        .when(!this.sent, (el) => el.child(this.button(t, "feedback-send", this.sending ? "Sending…" : "Send", (_e, cx) => this.send(body, cx), true, disabled))));
+        .child(this.button(t, "feedback-cancel", this.sent ? "완료" : "취소", () => this.close()))
+        .when(!this.sent, (el) => el.child(this.button(t, "feedback-send", this.sending ? "보내는 중…" : "보내기", (_e, cx) => this.send(body, cx), true, disabled))));
   }
 }

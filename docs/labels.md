@@ -1,67 +1,42 @@
-# Shared state in labels
+# 레이블로 공유하는 상태
 
-Herdr clients (the desktop app, the phone app, a terminal UI) share two
-things through herdr-core terminal labels: which agents a person has seen,
-and which are pinned. Look at an agent on one client and it stops being
-"done" on all of them; pin it on one and it's pinned everywhere.
+Herdr 클라이언트(데스크톱 앱, 휴대폰 앱, 터미널 UI)는 herdr-core 터미널 레이블로 두 가지를 공유합니다. 사용자가 어떤 에이전트를 확인했는지, 어떤 에이전트가 고정되었는지입니다. 한 클라이언트에서 에이전트를 확인하면 모든 클라이언트에서 “완료” 상태가 해제되고, 한 곳에서 고정하면 모든 곳에서 고정됩니다.
 
-Labels live on the terminal, so this state ends with it. Every client
-already gets them: `events.subscribe` snapshots carry `labels` and `turn`,
-and each `labels` event carries the whole map. Remote terminals
-(`mac/t7`) work the same way.
+레이블은 터미널에 있으므로 이 상태도 터미널과 함께 끝납니다. 모든 클라이언트는 이미 레이블을 받습니다. `events.subscribe` 스냅숏에는 `labels`와 `turn`이 있고, 각 `labels` 이벤트에는 전체 맵이 들어 있습니다. 원격 터미널(`mac/t7`)도 같은 방식으로 동작합니다.
 
-Clients that don't know these labels keep working: everything here is
-optional, and a missing label falls back to what the client did before.
+이 레이블을 모르는 클라이언트도 계속 동작합니다. 여기의 모든 항목은 선택 사항이며, 레이블이 없으면 클라이언트가 이전에 하던 동작으로 대체됩니다.
 
-## `herdr.seen=<turn>`: the last turn a person looked at
+## `herdr.seen=<turn>`: 사용자가 마지막으로 확인한 턴
 
-`turn` is core's counter: it goes up each time the terminal stops working.
+`turn`은 코어의 카운터이며, 터미널이 작업을 멈출 때마다 올라갑니다.
 
-Showing an agent:
+에이전트 표시:
 
-1. `blocked` or `error`: needs you.
-2. `working`: working.
-3. Otherwise (`idle`, `done`, ...): **done** when `turn > herdr.seen`,
-   else **idle**.
+1. `blocked` 또는 `error`: 확인 필요.
+2. `working`: 작업 중.
+3. 그 외(`idle`, `done`, ...): `turn > herdr.seen`이면 **완료**, 아니면 **대기**.
 
-With no `herdr.seen` label, use your own seen rules for that terminal.
-A missing label is not `0`.
+`herdr.seen` 레이블이 없으면 해당 터미널에는 클라이언트의 기존 확인 규칙을 사용합니다. 레이블이 없는 것은 `0`이 아닙니다.
 
-Writing it:
+기록 방법:
 
-- When a person is looking at an agent, write `herdr.seen=<turn>`. Write
-  only to raise it, and also when it's missing (so terminals started
-  elsewhere join).
-- "Looking" means really in front of someone: the window or app in the
-  foreground and that agent drawn on screen (a peek or a floating view
-  counts; a pane covered by another terminal doesn't). A screen left on in an empty room
-  shouldn't clear everyone's "done".
-- Write once per turn while it stays on screen, not on every update: then
-  a "mark unread" from another client isn't overruled by a screen nobody
-  watches. Looking again later raises it again.
-- A turn ends with a `status` event first, then a `turn` event. Decide on
-  the `turn` event.
-- Mark unread is the one lower write: `herdr.seen=<turn - 1>`. At turn 0
-  nothing has finished yet, so there is nothing to mark.
-- A terminal a client starts gets `herdr.seen=0`.
+- 사용자가 에이전트를 보고 있을 때 `herdr.seen=<turn>`을 기록합니다. 값을 올릴 때만 기록하고, 레이블이 없을 때도 기록합니다(다른 곳에서 시작한 터미널도 합류하도록).
+- “보고 있음”은 실제로 사용자 앞에 있는 경우를 뜻합니다. 창이나 앱이 포그라운드에 있고 해당 에이전트가 화면에 그려져 있어야 합니다(미리보기나 플로팅 창은 포함되고, 다른 터미널이 가린 페인은 포함되지 않습니다). 빈 방에 켜 둔 화면 때문에 모든 클라이언트의 “완료”가 해제되어서는 안 됩니다.
+- 화면에 남아 있는 동안 업데이트마다가 아니라 턴당 한 번만 기록합니다. 그러면 아무도 보지 않는 화면 때문에 다른 클라이언트의 “확인하지 않음으로 표시”가 무효화되지 않습니다. 나중에 다시 보면 다시 올라갑니다.
+- 턴이 끝나면 먼저 `status` 이벤트가 오고, 그다음 `turn` 이벤트가 옵니다. 판단은 `turn` 이벤트에서 합니다.
+- 값을 낮추는 유일한 기록은 “확인하지 않음으로 표시”입니다: `herdr.seen=<turn - 1>`. 턴 0에서는 아직 끝난 작업이 없으므로 표시할 것이 없습니다.
+- 클라이언트가 시작한 터미널은 `herdr.seen=0`을 받습니다.
 
-Last writer wins. Turn counts observed progress: an agent that goes from
-blocked to idle without working again keeps its turn.
+마지막에 기록한 값이 우선합니다. 턴은 관찰된 진행을 셉니다. 확인 필요에서 다시 작업하지 않고 대기로 바뀐 에이전트는 턴을 유지합니다.
 
-How long a done row stays in place while you look at it is up to each
-client.
+완료된 행을 보고 있는 동안 그 행이 얼마나 오래 그 자리에 남는지는 클라이언트마다 다릅니다.
 
-## `herdr.pinned=1`: pinned
+## `herdr.pinned=1`: 고정됨
 
-Present and non-empty: pinned. Unpin by writing it empty
-(`herdr.pinned=`), which removes it. Pinned agents go first, in the
-client's usual order.
+값이 있고 비어 있지 않으면 고정입니다. 빈 값(`herdr.pinned=`)을 기록하면 고정이 해제되고 레이블이 제거됩니다. 고정된 에이전트는 클라이언트의 일반적인 순서대로 맨 앞에 표시됩니다.
 
-In the desktop app, mods pin with `terminal.pin {terminal, pinned}` and
-read `pinned` from `agents()`; they never write the label themselves.
+데스크톱 앱에서 모드는 `terminal.pin {terminal, pinned}`로 고정하고 `agents()`에서 `pinned`를 읽으며, 레이블을 직접 기록하지는 않습니다.
 
-## Adding more
+## 더 추가하기
 
-Labels suit small values that change at human speed. Use the `herdr.`
-prefix. Bigger or app-wide state belongs in documents (`doc.get`,
-`doc.set`), and state for one device stays on that device.
+레이블은 사람의 속도로 바뀌는 작은 값에 적합합니다. `herdr.` 접두사를 사용하세요. 더 크거나 앱 전체에 걸친 상태는 문서(`doc.get`, `doc.set`)에 두고, 한 기기의 상태는 해당 기기에 남깁니다.

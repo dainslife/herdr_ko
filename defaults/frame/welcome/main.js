@@ -9,15 +9,17 @@ const W = (name) => `mods/workspace-chrome/${name}.svg`;
 const PAGES = 4;
 const ASK = "Read ~/.config/herdr-app/AGENTS.md, then tell me what you can change in Herdr.";
 const MIGRATE = "Read `herdr-app --skill`, then migrate my keybinds and settings from ~/.config/herdr/config.toml";
+const MACHINE_STATES = { connected: "연결됨", connecting: "연결 중", offline: "오프라인", asleep: "절전", needs_login: "로그인 필요", reconnecting: "다시 연결 중", unreachable: "연결할 수 없음", auth_failed: "인증 실패", host_key: "호스트 키 확인 필요", incompatible: "호환되지 않음", unknown: "알 수 없음" };
+const machineStateLabel = (state) => MACHINE_STATES[state] ?? (state ?? "offline").replace(/_/g, " ");
 const APPEARANCES = [
-  [null, "System"],
-  ["light", "Light"],
-  ["dark", "Dark"],
+  [null, "시스템"],
+  ["light", "라이트"],
+  ["dark", "다크"],
 ];
 // The panels the layout offers (its "panel-body" stack), as the tab bar's buttons.
 const PANELS = [
-  { id: "files", icon: "files", title: "Files", about: "The folder you're in as a tree. Open a file to read it, highlighted." },
-  { id: "changes", icon: "git-compare", title: "Changes", about: "What your agents changed: every file with its diff, and a commit box." },
+  { id: "files", icon: "files", title: "파일", about: "지금 있는 폴더를 트리로 보여 줍니다. 파일을 열면 강조 표시된 내용을 읽을 수 있습니다." },
+  { id: "changes", icon: "git-compare", title: "변경 사항", about: "에이전트가 바꾼 내용을 파일별 변경 내용과 커밋 입력란으로 보여 줍니다." },
 ];
 
 function formatShortcut(keys, mac) {
@@ -215,7 +217,7 @@ export default class Welcome extends View {
       .children(
         items.map(([value, label]) =>
           div()
-            .id(`w-seg-${label}`)
+            .id(`w-seg-${value ?? "system"}`)
             .px(11)
             .py(4)
             .rounded(6)
@@ -299,7 +301,7 @@ export default class Welcome extends View {
               this.copied = id;
               cx.notify();
             })
-            .child(copied ? "Copied" : "Copy"),
+            .child(copied ? "복사됨" : "복사"),
         ),
       );
   }
@@ -317,11 +319,11 @@ export default class Welcome extends View {
           .gap(10)
           .items_center()
           .child(svg(I("terminal")).size(16).text_color(t.muted))
-          .child(div().text_size(13.5).font_semibold().text_color(t.foreground).child("Coming from herdr?")),
+          .child(div().text_size(13.5).font_semibold().text_color(t.foreground).child("Herdr에서 오셨나요?")),
       )
-      .child(this.para(t, "This is a new app on a new core. Your herdr workspaces stay where they are; nothing moves over."))
-      .child(this.para(t, "Same idea as before: spaces, tabs and terminals."))
-      .child(this.para(t, "Want your keybinds and settings carried over? Give your agent this line:"))
+      .child(this.para(t, "새 코어 위의 새 앱입니다. 기존 herdr 워크스페이스는 그대로 남아 있으며 아무것도 넘어오지 않습니다."))
+      .child(this.para(t, "기본 개념은 같습니다: 공간 · 탭 · 터미널."))
+      .child(this.para(t, "키 바인딩과 설정을 그대로 가져올까요? 에이전트에 다음 줄을 전달하세요:"))
       .child(this.copyLine(t, MIGRATE, "w-migrate-copy"));
   }
 
@@ -330,13 +332,13 @@ export default class Welcome extends View {
   pageOne(t) {
     return v_flex()
       .gap(18)
-      .child(this.title(t, "Herdr runs your terminals in the background", "The terminals and agents you open here don't live in this window. They run in herdr-core, a small background program on your computer. Close Herdr, update it, or let it crash, and your agents keep working. Open it again and everything is where you left it, as long as the computer is on."))
-      .child(this.feature(t, "bot", "Agents tell you when they need you", "A ring while one works, \u201cNeeds you\u201d when it asks something, a sound when it finishes."))
-      .child(this.feature(t, "messages", "Agents can start helpers", "They show up under the agent that started them. Click one to watch it."))
-      .child(this.feature(t, "layers", "Your other machines, in the same window", "A server or a Mac mini runs its own herdr-core, so its agents keep going even while this laptop sleeps."))
+      .child(this.title(t, "Herdr는 터미널을 백그라운드에서 실행합니다", "여기서 여는 터미널과 에이전트는 이 창에 속하지 않습니다. 컴퓨터에서 도는 작은 백그라운드 프로그램인 herdr-core에서 실행됩니다. Herdr를 닫거나 업데이트하거나 충돌이 나도 에이전트는 계속 작업합니다. 다시 열면 컴퓨터가 켜져 있는 한 모든 것이 그대로 남아 있습니다."))
+      .child(this.feature(t, "bot", "에이전트가 도움이 필요할 때 알려 줍니다", "작업 중에는 링이 표시되고, 무언가 물어보면 \u201c확인 필요\u201d, 끝나면 소리가 납니다."))
+      .child(this.feature(t, "messages", "에이전트가 도우미를 시작할 수 있습니다", "도우미는 시작한 에이전트 아래에 표시됩니다. 하나를 클릭하면 지켜볼 수 있습니다."))
+      .child(this.feature(t, "layers", "다른 머신도 같은 창에서", "서버나 Mac mini는 자체 herdr-core를 실행하므로, 이 노트북이 잠든 동안에도 그곳의 에이전트는 계속 작업합니다."))
       .child(div().h(1).bg(t.border))
-      .child(h_flex().gap(10).items_center().child(div().w(84).text_size(13).text_color(t.muted).child("Appearance")).child(this.segment(t, APPEARANCES, this.appearance, (v, cx) => this.setAppearance(v, cx))))
-      .child(h_flex().gap(10).items_center().child(div().w(84).text_size(13).text_color(t.muted).child("Size")).child(this.sizeControl(t)))
+      .child(h_flex().gap(10).items_center().child(div().w(84).text_size(13).text_color(t.muted).child("화면 모드")).child(this.segment(t, APPEARANCES, this.appearance, (v, cx) => this.setAppearance(v, cx))))
+      .child(h_flex().gap(10).items_center().child(div().w(84).text_size(13).text_color(t.muted).child("크기")).child(this.sizeControl(t)))
       .child(this.comingFromHerdr(t));
   }
 
@@ -357,7 +359,7 @@ export default class Welcome extends View {
   pageTwo(t) {
     return v_flex()
       .gap(18)
-      .child(this.title(t, "Add your other machines", "Pick a host from your ssh config. Herdr connects, installs herdr-core there if it's missing, and lists that machine in the sidebar with its own spaces."))
+      .child(this.title(t, "다른 머신 추가", "ssh config에서 호스트를 고르세요. Herdr가 연결하고, herdr-core가 없으면 설치한 뒤, 사이드바에 그 머신을 자체 공간과 함께 표시합니다."))
       .child(
         v_flex()
           .rounded(12)
@@ -365,11 +367,11 @@ export default class Welcome extends View {
           .border_color(t.border)
           .bg(t.background)
           .overflow_hidden()
-          .child(this.machineRow(t, "monitor", "This computer", "here", true))
+          .child(this.machineRow(t, "monitor", "이 컴퓨터", "여기", true))
           .children(this.machines.map((m) => v_flex()
-            .child(this.machineRow(t, "server", m.name, m.state === "connected" ? "connected" : (m.state ?? "offline").replace(/_/g, " "), m.state === "connected"))
+            .child(this.machineRow(t, "server", m.name, machineStateLabel(m.state), m.state === "connected"))
             .when(m.state === "needs_login", el => el.child(v_flex().p(12).gap(6)
-              .child(div().text_size(12).text_color(t.blocked).child("needs a login: run"))
+              .child(div().text_size(12).text_color(t.blocked).child("로그인이 필요합니다. 실행하세요:"))
               .child(this.copyLine(t, `hc machine login ${m.name}`, `w-login-copy-${m.name}`))))))
           .child(
             h_flex()
@@ -385,10 +387,10 @@ export default class Welcome extends View {
               .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
               .on_click(() => run("mod.open", { name: "machine-add" }))
               .child(svg(W("plus")).size(15))
-              .child("Add a machine"),
+              .child("머신 추가"),
           ),
       )
-      .child(this.para(t, "Not now? Add machine is in the machine menu at the bottom of the sidebar."));
+      .child(this.para(t, "나중에 해도 됩니다. 머신 추가는 사이드바 아래쪽의 머신 메뉴에 있습니다."));
   }
 
   panelCard(t, p) {
@@ -445,7 +447,7 @@ export default class Welcome extends View {
     if (shared("workspace.panels") === undefined || shared("workspace.panels") === null) setShared("workspace.panels", []);
     return v_flex()
       .gap(14)
-      .child(this.title(t, "Choose your panels", "Herdr comes with a couple of panels. Turn one on and it appears beside your terminals. Drag this window aside to see it. Later, the buttons in the tab bar open and close them."))
+      .child(this.title(t, "패널 선택", "Herdr에는 기본 패널이 몇 가지 있습니다. 하나를 켜면 터미널 옆에 나타납니다. 이 창을 옆으로 끌어 확인하세요. 나중에는 탭 바의 버튼으로 열고 닫을 수 있습니다."))
       .children(PANELS.map((p) => this.panelCard(t, p)))
       .child(
         h_flex()
@@ -454,7 +456,7 @@ export default class Welcome extends View {
           .p(12)
           .rounded(10)
           .bg(t.raised)
-          .child(this.para(t, "Ask your agent for a board of your agents, your pull requests, a cost meter, or the sidebar on the right. Not sure what's possible? Ask it that too.")),
+          .child(this.para(t, "에이전트 보드, 풀 리퀘스트, 비용 측정기, 오른쪽 사이드바를 에이전트에게 요청해 보세요. 무엇이 가능한지 잘 모르겠다면 그것도 물어보세요.")),
       );
   }
 
@@ -478,22 +480,22 @@ export default class Welcome extends View {
                 .flex_1()
                 .min_w(0)
                 .gap(2)
-                .child(div().text_size(13.5).font_semibold().text_color(t.foreground).child("One key opens everything"))
-                .child(this.para(t, "It opens the command palette, with every action by name and its key. It works the same in every layout.")),
+                .child(div().text_size(13.5).font_semibold().text_color(t.foreground).child("키 하나로 모든 것을 엽니다"))
+                .child(this.para(t, "명령 팔레트를 열고, 모든 동작이 이름과 키까지 함께 표시됩니다. 어느 레이아웃에서나 똑같이 동작합니다.")),
             ),
         ),
       )
-      .child(this.title(t, "Make it yours", "Every part of this window is a layout or a mod: plain files your agent can change or add to. Give it this line to start:"))
+      .child(this.title(t, "내게 맞게 만들기", "이 창의 모든 부분은 레이아웃이나 모드입니다. 에이전트가 고치거나 추가할 수 있는 평범한 파일입니다. 시작하려면 이 줄을 전달하세요:"))
       .child(this.copyLine(t, ASK))
-      .child(this.para(t, "Then ask for anything: \u201cmove the sidebar to the right\u201d, \u201ca panel with my pull requests\u201d."))
+      .child(this.para(t, "그다음에는 무엇이든 요청하세요: \u201c사이드바를 오른쪽으로 옮겨 줘\u201d, \u201c내 풀 리퀘스트가 있는 패널\u201d."))
       .child(
         v_flex()
           .gap(6)
           .p(12)
           .rounded(10)
           .bg(t.raised)
-          .child(div().text_size(13.5).font_semibold().text_color(t.foreground).child("Your terminals, outside this window too"))
-          .child(this.para(t, "hc is herdr-core's command line. In any terminal, hc ls lists everything running and hc attach t3 jumps into one. Your agents can use it to start and watch other agents for you. Tell them to read hc's help, or make it a skill.")),
+          .child(div().text_size(13.5).font_semibold().text_color(t.foreground).child("터미널은 창 밖에서도"))
+          .child(this.para(t, "hc는 herdr-core의 명령줄입니다. 아무 터미널에서나 hc ls로 실행 중인 모든 것을 나열하고, hc attach t3로 그중 하나에 바로 들어갈 수 있습니다. 에이전트가 hc로 다른 에이전트를 대신 시작하고 지켜볼 수도 있습니다. 에이전트에게 hc의 도움말을 읽으라고 하거나, 스킬로 만들어 주세요.")),
       )
       .child(
         v_flex()
@@ -501,10 +503,10 @@ export default class Welcome extends View {
           .p(12)
           .rounded(10)
           .bg(t.raised)
-          .child(div().text_size(13.5).font_semibold().text_color(t.foreground).child("More examples in Settings"))
-          .child(this.para(t, "Settings \u203a Look has more layouts to try or start from, Herdr 98 among them. Your agent can copy any of them and change anything.")),
+          .child(div().text_size(13.5).font_semibold().text_color(t.foreground).child("설정에 예제가 더 있습니다"))
+          .child(this.para(t, "설정 \u203a 모양에 사용해 보거나 시작점으로 삼을 레이아웃이 더 있습니다. Herdr 98도 그중 하나입니다. 에이전트가 그중 아무거나 복사해 무엇이든 바꿀 수 있습니다.")),
       )
-      .child(this.para(t, "Something off or missing? Settings \u203a Send feedback. We read every one."));
+      .child(this.para(t, "뭔가 이상하거나 빠진 것이 있나요? 설정 \u203a 피드백 보내기에서 알려 주세요. 보내 주신 내용은 모두 읽습니다."));
   }
 
   render() {
@@ -546,10 +548,10 @@ export default class Welcome extends View {
           .border_b(1)
           .border_color(t.border)
           .child(image("frame/welcome/herdr.png").w(24).h(24).rounded(6).flex_none())
-          .child(div().text_size(14).font_semibold().text_color(t.foreground).child("Welcome to Herdr"))
-          .child(div().px(6).py(0.5).rounded(5).border_1().border_color(t.input).text_color(t.muted).text_size(10.5).font_semibold().child("BETA"))
+          .child(div().text_size(14).font_semibold().text_color(t.foreground).child("Herdr에 오신 것을 환영합니다"))
+          .child(div().px(6).py(0.5).rounded(5).border_1().border_color(t.input).text_color(t.muted).text_size(10.5).font_semibold().child("베타"))
           .child(div().flex_1())
-          .child(div().text_size(11.5).text_color(t.dim).child("Drag to move"))
+          .child(div().text_size(11.5).text_color(t.dim).child("끌어서 이동"))
           .child(
             div()
               .id("w-close")
@@ -597,11 +599,11 @@ export default class Welcome extends View {
           .border_color(t.border)
           .child(div().pl(6).child(dots))
           .child(div().flex_1())
-          .when(this.page > 1, (el) => el.child(this.button(t, "w-back", "Back", false, (_e, cx) => go(this.page - 1, cx))))
+          .when(this.page > 1, (el) => el.child(this.button(t, "w-back", "뒤로", false, (_e, cx) => go(this.page - 1, cx))))
           .child(
             this.page < PAGES
-              ? this.button(t, "w-next", this.page === 2 && !this.machines.length ? "Not now" : "Next", true, (_e, cx) => go(this.page + 1, cx), "arrow-right")
-              : this.button(t, "w-start", spaces().length ? "Done" : "Open a space", true, () => this.start(), "arrow-right"),
+              ? this.button(t, "w-next", this.page === 2 && !this.machines.length ? "나중에" : "다음", true, (_e, cx) => go(this.page + 1, cx), "arrow-right")
+              : this.button(t, "w-start", spaces().length ? "완료" : "공간 열기", true, () => this.start(), "arrow-right"),
           ),
       );
   }

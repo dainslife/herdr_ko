@@ -96,15 +96,15 @@ export class SidebarMenu {
     }
     return [
       ...[...next].map(([name, space]) => ({
-        label: name ?? "This computer", icon: name ? "server" : "monitor", checked: name === active,
+        label: name ?? "이 컴퓨터", icon: name ? "server" : "monitor", checked: name === active,
         action: () => {
           close();
           if (space) run("space.select", { id: space.id });
           else run("space.new", { machine: name ?? "" });
         },
       })),
-      { label: "Add machine", icon: "plus", action: () => { close(); run("mod.open", { name: "machine-add" }); } },
-      { label: "Manage machines", icon: "settings", action: () => { close(); run("app.settings", { section: "machines" }); } },
+      { label: "머신 추가", icon: "plus", action: () => { close(); run("mod.open", { name: "machine-add" }); } },
+      { label: "머신 관리", icon: "settings", action: () => { close(); run("app.settings", { section: "machines" }); } },
     ];
   }
 
@@ -122,11 +122,11 @@ export class SidebarMenu {
         props: { space: id, action } });
     } });
     return [
-      command("Rename", "square-pen", "space.rename"),
-      ...(this.git ? [worktree("New worktree", "new"), worktree("Open worktree", "open")] : []),
-      ...(this.git === "linked" ? [worktree("Remove worktree", "remove")] : []),
-      { label: "Color", icon: "circle-check", action: () => { this.colors = !this.colors; this.colorAt = -1; } },
-      { ...command("Close", "x", "space.close"), separated: true },
+      command("이름 변경", "square-pen", "space.rename"),
+      ...(this.git ? [worktree("새 워크트리", "new"), worktree("워크트리 열기", "open")] : []),
+      ...(this.git === "linked" ? [worktree("워크트리 제거", "remove")] : []),
+      { label: "색상", icon: "circle-check", color: true, action: () => { this.colors = !this.colors; this.colorAt = -1; } },
+      { ...command("닫기", "x", "space.close"), separated: true },
     ];
   }
 
@@ -161,7 +161,7 @@ export class SidebarMenu {
         cx.notify();
       })
       .children(menu.flatMap((item, i) => {
-        const color = item.label === "Color";
+        const color = item.color;
         const row = h_flex().id(`menu-item-${i}`).h(31).px(8).gap(9).rounded(7).items_center().flex_none()
           .text_color(t.foreground).when(i === this.at, el => el.bg(t.selected)).hover(s => s.bg(t.hover)).cursor_pointer()
           .on_click((_e, cx) => {
