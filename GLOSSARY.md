@@ -179,6 +179,24 @@ meaning, stop and fix the glossary first.
 | telemetry | 사용 데이터 | Anonymous usage data; first mention `익명 사용 데이터(텔레메트리)`. | 추적, 감시. |
 | feedback | 피드백 | The Send feedback screen. | 의견. |
 | privacy | 개인정보 | The Privacy settings section. | 프라이버시. |
+| herd | 기기 그룹 | The person's linked computers and phone in Herdr Cloud; `Your herd` = `내 기기 그룹`. | 무리, 허드. |
+| device | 기기 | A computer or phone that joined the herd. | 장치. |
+| invite | 초대 | A one-time code that adds a device to the herd. | 초대장. |
+| relay | 릴레이 | The hosted server that carries herd traffic. | 중계 서버. |
+| admin | 관리자 | A herd member who can invite devices and change access. | 어드민. |
+| access | 접근 권한 | Which machines a herd device can reach; Full/Limited access. | 액세스. |
+| fingerprint | 지문 | The key fingerprint shown for a herd device. | 핑거프린트. |
+| quarantine | 격리 | A device kept out of sync after a network conflict. | 검역. |
+| end-to-end encryption | 종단 간 암호화 | Herd traffic that only its devices can read. | E2E 암호화. |
+| system notification | 시스템 알림 | A notification the OS shows outside Herdr. | 데스크톱 알림. |
+| in-app notification | 앱 내 알림 | A notification Herdr draws itself. | 인앱 알림. |
+| sound / alert sound | 소리 / 알림음 | The done/blocked sound in Settings › Alerts. | 사운드. |
+| on | 켜기 | A switch or choice that is enabled; pairs with `off` = 끄기. | 켜짐. |
+| download | 다운로드 | Fetching an app or core release. | 내려받기. |
+| test notification | 시험 알림 | The Send a test notification row in Settings › Alerts. | 테스트 알림. |
+| self-hosted | 자체 호스팅 | A herd relay run by the person, not Herdr Cloud. | 자체 서버. |
+| one-time code | 일회용 코드 | An invite code that joins one device. | 1회용 코드. |
+| invite code | 초대 코드 | The code or `hc join` command pasted to join a herd. | 초대 번호. |
 
 ## Platform and protocol
 

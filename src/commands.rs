@@ -99,6 +99,7 @@ pub const COMMANDS: &[Command] = &[
     cmd("app.settings", &[opt("section")], "설정을 엽니다. 섹션은 look, machines, alerts, updates, privacy, keyboard(macOS 전용)입니다."),
     cmd("app.check_updates", &[], "지금 Herdr와 herdr-core의 새 버전이 있는지 확인합니다. 자동 확인이 꺼져 있어도 실행됩니다."),
     cmd("app.download_update", &[], "사용 가능한 Herdr 업데이트를 다운로드해 재시작할 때 적용되도록 준비합니다."),
+    cmd("app.test_notification", &[], "지금 시스템 알림을 시험 발송합니다(macOS는 처음에 권한을 묻습니다)."),
     cmd("app.update_core", &[], "herdr-core를 이 세대의 최신 릴리스로 업데이트합니다. 터미널은 계속 실행됩니다."),
     cmd("app.reset", &[], "탈출구: 표시 중인 레이아웃과 키를 옆으로 치우고 기본 화면으로 돌아갑니다."),
     cmd("app.theme", &[req("name")], "테마를 사용합니다(프리셋 또는 themes/<name>.json)."),

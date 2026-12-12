@@ -217,7 +217,7 @@ export default class Welcome extends View {
       .children(
         items.map(([value, label]) =>
           div()
-            .id(`w-seg-${value ?? "system"}`)
+            .id(`w-seg-${label}`)
             .px(11)
             .py(4)
             .rounded(6)
@@ -357,9 +357,12 @@ export default class Welcome extends View {
   }
 
   pageTwo(t) {
+    const herd = Boolean(shared("herd.enabled"));
     return v_flex()
       .gap(18)
-      .child(this.title(t, "다른 머신 추가", "ssh config에서 호스트를 고르세요. Herdr가 연결하고, herdr-core가 없으면 설치한 뒤, 사이드바에 그 머신을 자체 공간과 함께 표시합니다."))
+      .child(this.title(t, "다른 머신 추가", herd
+        ? "내 기기 그룹을 설정해 컴퓨터와 휴대폰을 종단 간 암호화로 연결하거나, ssh 설정 파일에서 호스트를 고르세요."
+        : "ssh config에서 호스트를 고르세요. Herdr가 연결하고, herdr-core가 없으면 설치한 뒤, 사이드바에 그 머신을 자체 공간과 함께 표시합니다."))
       .child(
         v_flex()
           .rounded(12)
@@ -387,7 +390,7 @@ export default class Welcome extends View {
               .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
               .on_click(() => run("mod.open", { name: "machine-add" }))
               .child(svg(W("plus")).size(15))
-              .child("머신 추가"),
+              .child(herd ? "내 기기 그룹 설정 또는 머신 추가" : "머신 추가"),
           ),
       )
       .child(this.para(t, "나중에 해도 됩니다. 머신 추가는 사이드바 아래쪽의 머신 메뉴에 있습니다."));

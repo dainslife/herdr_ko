@@ -208,7 +208,7 @@ fn module(values: BTreeMap<String, Value>, calls: Rc<RefCell<Calls>>) -> HostMod
         shared.borrow_mut().shared.insert(a.string(0)?.into(), from_host(a.value(1)?));
         Ok(HostValue::Null)
     });
-    for name in ["run", "playSound", "setAgentOrder", "setWindowTitle", "setBadge", "openOverlay", "closeOverlay", "notify", "presentUpdateNotes"] {
+    for name in ["run", "playSound", "setAgentOrder", "setWindowTitle", "setBadge", "systemNotify", "withdrawSystemNotification", "openOverlay", "closeOverlay", "notify", "presentUpdateNotes"] {
         let calls = calls.clone();
         module = module.function(name, move |a| {
             if name == "run" {
@@ -236,6 +236,7 @@ fn module(values: BTreeMap<String, Value>, calls: Rc<RefCell<Calls>>) -> HostMod
     module = module.async_function("pickFolder", |_| Ok(async { Ok(HostValue::Null) }));
     module = module.async_function("pickFiles", |_| Ok(async { Ok(HostValue::Null) }));
     module = module.async_function("nextCommand", |_| Ok(std::future::pending::<herdr_shell::HostResult>()));
+    module = module.async_function("nextSystemNotificationClick", |_| Ok(std::future::pending::<herdr_shell::HostResult>()));
     module = module.cancellable_async_function("watchFolder", HostValue::Array(vec![]), |_| Ok(std::future::pending::<herdr_shell::HostResult>()));
     for name in ["exec", "hc", "readTextFile", "writeTextFile", "sendFeedback"] {
         let calls = calls.clone();
@@ -255,6 +256,15 @@ fn module(values: BTreeMap<String, Value>, calls: Rc<RefCell<Calls>>) -> HostMod
                 }
                 "hc" if first == json!(["machine", "add", "host", "--json"]) => {
                     Some(json!({"code":1,"stdout":"{\"error\":{\"kind\":\"host_key\",\"message\":\"unknown host key\"}}","stderr":""}))
+                }
+                "hc" if first == json!(["--json", "network", "status"]) => {
+                    Some(json!({"code":0,"stdout":"{\"joined\":false,\"admin\":false}","stderr":""}))
+                }
+                "exec" if first == "hc" && a.get(1).map(from_host) == Some(json!(["--json", "network", "status"])) => {
+                    Some(json!({"code":0,"stdout":"{\"joined\":false,\"admin\":false}","stderr":""}))
+                }
+                "exec" if first == "hc" && a.get(1).map(from_host) == Some(json!(["--json", "server", "status"])) => {
+                    Some(json!({"code":0,"stdout":"{\"core\":{\"name\":\"desktop\"}}","stderr":""}))
                 }
                 // The files panel lists a folder with sh: kind and name pairs.
                 "exec" if first == "sh" && a.get(1).map(from_host).and_then(|v| v.get(2).cloned()) == Some(json!("files")) => {
@@ -1289,7 +1299,7 @@ fn machine_logout_warning_tracks_current_remote_state(cx: &mut TestAppContext) {
     cx.update(herdr_shell::init);
     let staged = Staged::new();
     for state in ["false", "true", "null", "undefined"] {
-        let setup = format!("this.hosts = []; this.added = [{{name:'cloud', target:'host', keeps_running_after_logout:{state}, logout_linger_user:'-alice'}}];");
+        let setup = format!("this.tab = 'ssh'; this.hosts = []; this.added = [{{name:'cloud', target:'host', keeps_running_after_logout:{state}, logout_linger_user:'-alice'}}];");
         let tree = describe(cx, &staged, "mods/machine-add", false, props(), updates("current", "current"), Some(&setup)).unwrap();
         assert_eq!(tree.contains("cloud의 에이전트는 연결을 끊으면 중지됩니다"), state == "false", "{tree}");
         assert_eq!(tree.contains("ma-logout-copy-cloud"), state == "false", "{tree}");
@@ -1306,7 +1316,7 @@ fn machine_picker_keeps_long_lists_scrollable(cx: &mut TestAppContext) {
     let staged = Staged::new();
     let tree = describe(
         cx, &staged, "mods/machine-add", false, props(), updates("current", "current"),
-        Some("this.hosts = Array.from({length: 30}, (_, i) => ({alias: `host-${i}`, aliases: []}));"),
+        Some("this.tab = 'ssh'; this.hosts = Array.from({length: 30}, (_, i) => ({alias: `host-${i}`, aliases: []}));"),
     ).unwrap();
     let scroll = tree.lines().find(|line| line.contains("ma-hosts")).unwrap();
     assert!(scroll.contains("overflow_y_scroll") && !scroll.contains("overflow_y_scrollbar"), "{tree}");
@@ -1467,7 +1477,7 @@ fn settings_keeps_restart_available_while_a_newer_update_is_offered(cx: &mut Tes
     let staged = Staged::new();
     for (app, status, download) in [
         ("available", "0.1.2 업데이트 가능.", Some("다운로드")),
-        ("failed", "다운로드 실패. offline", Some("다시 시도")),
+        ("failed", "다운로드하지 못했습니다. offline", Some("다시 시도")),
         ("downloading", "0.1.2 다운로드 중…", None),
     ] {
         let mut u = updates(app, "current");
@@ -1476,7 +1486,7 @@ fn settings_keeps_restart_available_while_a_newer_update_is_offered(cx: &mut Tes
         u["app"]["available"] = json!("0.1.2");
         let tree = describe(cx, &staged, "frame/settings", true, json!({"section":"updates"}), u, None).unwrap();
         assert!(tree.contains(status), "{app}: {tree}");
-        assert!(tree.contains("0.1.1 준비 완료. 설치하려면 재시작하세요."), "{app}: {tree}");
+        assert!(tree.contains("0.1.1 준비 완료. 재시작하여 설치하세요."), "{app}: {tree}");
         assert!(tree.contains("재시작하여 업데이트"), "{app}: {tree}");
         assert_eq!(tree.contains("st-app-download"), download.is_some(), "{app}: {tree}");
         if let Some(label) = download {
@@ -1868,7 +1878,7 @@ fn settings_machines_shows_wsl_distros_on_windows(cx: &mut TestAppContext) {
     assert!(calls.borrow().unexpected.is_empty(), "{:?}", calls.borrow().unexpected);
     assert!(tree.contains("st-wsl-button"), "WSL dropdown button must render on This computer: {tree}");
     // The hint only appears once settings.json accepted the choice (save sets person.wsl).
-    assert!(tree.contains("Debian(으)로 전환하려면 재시작"), "the chosen distro must be saved and offered a restart: {tree}");
+    assert!(tree.contains("Debian 환경으로 전환하려면 재시작"), "the chosen distro must be saved and offered a restart: {tree}");
 
     assert!(tree.contains("st-wsl-restart"), "the pending choice must offer Restart: {tree}");
 
@@ -1921,7 +1931,7 @@ fn settings_machines_shows_wsl_distros_on_windows(cx: &mut TestAppContext) {
         Some("this.wslDistros = ['Ubuntu']; this.person.wsl = 'Ubuntu';"),
     )
     .unwrap();
-    assert!(tree4.contains("Ubuntu(으)로 전환하려면 재시작"), "pending distro must be explicit: {tree4}");
+    assert!(tree4.contains("Ubuntu 환경으로 전환하려면 재시작"), "pending distro must be explicit: {tree4}");
     assert!(tree4.contains("st-wsl-button") && tree4.contains("Ubuntu (WSL)"), "selector must show the saved choice: {tree4}");
     assert!(tree4.contains("연결됨 · hc"), "active connection must remain visible: {tree4}");
     let mut local_lines = tree4.lines().skip_while(|line| !line.contains("st-local-machine"));
@@ -1966,7 +1976,7 @@ fn settings_wsl_distinguishes_active_and_pending_distros(cx: &mut TestAppContext
         Some("this.wslDistros = ['Ubuntu', 'Debian']; this.person.wsl = 'Debian';"),
     ).unwrap();
     assert!(tree.contains("WSL (Ubuntu)"), "active distro remains Ubuntu until restart: {tree}");
-    assert!(tree.contains("Debian(으)로 전환하려면 재시작"), "pending distro must be explicit even before core version arrives: {tree}");
+    assert!(tree.contains("Debian 환경으로 전환하려면 재시작"), "pending distro must be explicit even before core version arrives: {tree}");
     assert!(tree.contains("st-wsl-restart"), "restart must not depend on the core version check: {tree}");
 }
 
